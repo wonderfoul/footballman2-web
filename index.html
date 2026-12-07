@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Footballman2</title>
+  <!-- The favicon: the logo's "2" (data/ui/images, CC BY 4.0, data/ATTRIBUTION.json; M7 U7), copied here by the build. -->
+  <link rel="icon" type="image/png" href="favicon.png">
+  <!-- Web shell (spec 16 §16.5): full-window canvas, loading overlay, "press to start" gate (audio
+       unlock), resize handling, error reporting. Loads the ES6 module built by the wasm presets.
+       M15 TC2 (spec 16 §16.5's M15 paragraph, REQ-UI-123): on a touchscreen the gate reads "Tap to start" and its tap
+       asks for fullscreen and a landscape lock where the browser allows; the browser's own touch gestures (scroll,
+       pinch and double-tap zoom, the long-press callout) are stopped over the page, so every finger reaches the game
+       (SDL's pointer events: the finger events of spec 08 §8.1); #safe-area hands the game env(safe-area-inset-*);
+       a phone held upright after the start is asked to turn sideways. -->
+  <style>
+    :root { color-scheme: dark; }
+    html, body { margin: 0; height: 100%; background: #0b1a0e; overflow: hidden; font: 16px system-ui, sans-serif; color: #e8efe9; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+    #canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; outline: none; touch-action: none; }
+    #safe-area { position: fixed; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+    #rotate { display: none; position: fixed; inset: 0; align-items: center; justify-content: center; background: #0b1a0e; font-size: 20px; text-align: center; padding: 24px; }
+    @media (orientation: portrait) and (pointer: coarse) { body.started #rotate { display: flex; } }
+    #overlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #0b1a0e; }
+    #overlay.hidden { display: none; }
+    #bar { width: min(60vw, 420px); height: 6px; background: #1f3a25; border-radius: 3px; overflow: hidden; }
+    #bar > div { height: 100%; width: 0; background: #52c26a; transition: width .15s; }
+    #start { padding: 12px 28px; font-size: 18px; border: 0; border-radius: 6px; background: #52c26a; color: #06120a; cursor: pointer; display: none; }
+    #logo { display: block; width: min(80vw, 624px); height: auto; }
+    #error { color: #ff8a80; white-space: pre-wrap; max-width: 80vw; display: none; }
+    #needs-gpu { display: none; flex-direction: column; align-items: center; gap: 14px; max-width: min(80vw, 520px); text-align: center; line-height: 1.45; }
+    #needs-gpu h1 { margin: 0; font-size: 24px; }
+    #needs-gpu p { margin: 0; color: #c3d2c6; }
+    #needs-gpu button { padding: 10px 24px; font-size: 16px; border: 0; border-radius: 6px; background: #52c26a; color: #06120a; cursor: pointer; }
+    #overlay.needs-gpu #bar, #overlay.needs-gpu #status, #overlay.needs-gpu #start { display: none; }
+    #overlay.needs-gpu #needs-gpu { display: flex; }
+    #footer { position: absolute; bottom: 16px; font-size: 14px; }
+    #footer a { color: #52c26a; }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+  <div id="safe-area" aria-hidden="true"></div>
+  <div id="rotate" role="status">Turn your phone sideways to play.</div>
+  <div id="overlay">
+    <!-- The owner's logo (spec 12 §12.2 Title, M7 U7; data/ui/images/logo.png, CC BY 4.0), copied here by the build. -->
+    <img id="logo" src="logo.png" alt="Footballman2" width="656" height="252">
+    <div id="bar"><div id="progress"></div></div>
+    <div id="status">Loading…</div>
+    <button id="start">Press to start</button>
+    <!-- The "needs WebGPU" page (spec 10 §10.17, REQ-REND-098; wording new): shown instead of the loader when the
+         browser has no WebGPU adapter, a device failed or was lost; no wasm is fetched before the check passes. -->
+    <div id="needs-gpu" role="alert">
+      <h1>Footballman2 needs WebGPU</h1>
+      <p id="needs-gpu-why">This browser or computer does not offer WebGPU, which the game draws with.</p>
+      <p>Use a current Chrome, Edge or Safari on a computer with an up-to-date graphics driver, then reload this page.</p>
+      <button id="reload" type="button">Reload</button>
+    </div>
+    <pre id="error"></pre>
+    <!-- The plain credits page (spec 12 §12.9.7, REQ-UI-060; M6 T9), written by tools/web-credits at build time. -->
+    <div id="footer"><a href="credits.html">Credits and licences</a></div>
+  </div>
+  <script type="module">
+    const canvas = document.getElementById('canvas');
+    const overlay = document.getElementById('overlay');
+    const status = document.getElementById('status');
+    const progress = document.getElementById('progress');
+    const start = document.getElementById('start');
+    const errorBox = document.getElementById('error');
+    // A touchscreen as the main pointer (a phone, a tablet): the gate says tap (M15 TC2).
+    const touchFirst = matchMedia('(pointer: coarse)').matches;
+    if (touchFirst) start.textContent = 'Tap to start';
+    // Pinch and double-tap zoom that touch-action does not stop (iOS Safari's gesture events, a second finger's move).
+    document.addEventListener('gesturestart', (e) => e.preventDefault());
+    document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
+    function fail(message) {
+      errorBox.textContent = String(message);
+      errorBox.style.display = 'block';
+      status.textContent = 'Failed to start';
+      console.error(message);
+    }
+    window.addEventListener('error', (e) => fail(e.message));
+    window.addEventListener('unhandledrejection', (e) => fail(e.reason));
+
+    // ?size=WxH (M5 T23): the canvas drawn at W x H pixels whatever the window (the bench's 1920x1080 of record). SDL
+    // sizes the drawable from the canvas's CSS size times devicePixelRatio, so the CSS size is W / dpr x H / dpr.
+    const pinned = /^(\d{2,4})x(\d{2,4})$/.exec(new URLSearchParams(location.search).get('size') || '');
+    if (new URLSearchParams(location.search).has('size') && !pinned) {
+      console.warn('?size= wants WxH in pixels, e.g. 1920x1080; ignored');
+    }
+    function sizeCanvas() {
+      if (pinned) {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.style.width = `${Number(pinned[1]) / dpr}px`;
+        canvas.style.height = `${Number(pinned[2]) / dpr}px`;
+        canvas.width = Number(pinned[1]);
+        canvas.height = Number(pinned[2]);
+        return;
+      }
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(canvas.clientWidth * dpr);
+      canvas.height = Math.floor(canvas.clientHeight * dpr);
+    }
+    sizeCanvas();
+    window.addEventListener('resize', sizeCanvas);
+
+    // Shows the "needs WebGPU" page in place of the loader; `why` says what failed (the game's lost or failed device
+    // calls window.fm2NeedsWebGpu with its own text).
+    function needsWebGpu(why) {
+      if (why) document.getElementById('needs-gpu-why').textContent = why;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('needs-gpu');
+      document.getElementById('reload').addEventListener('click', () => location.reload(), { once: true });
+    }
+    window.fm2NeedsWebGpu = needsWebGpu;
+
+    // WebGPU is the only browser backend (REQ-REND-098): ask for an adapter before fetching any wasm.
+    let adapter = null;
+    try {
+      adapter = navigator.gpu ? await navigator.gpu.requestAdapter() : null;
+    } catch (err) {
+      console.warn(`requestAdapter failed: ${err}`);
+    }
+    if (!adapter) {
+      needsWebGpu();
+    } else try {
+      const { default: createFootballman } = await import('./footballman2.js');
+      status.textContent = 'Ready';
+      progress.style.width = '100%';
+      start.style.display = 'inline-block';
+      const boot = async () => {
+        // On a touchscreen the tap asks for fullscreen, then a landscape lock (allowed only in fullscreen); either may
+        // be refused (iOS Safari has neither for a page), and the game runs as it is (M15 TC2).
+        if (touchFirst && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen({ navigationUI: 'hide' })
+            .then(() => screen.orientation && screen.orientation.lock ? screen.orientation.lock('landscape') : null)
+            .catch((err) => console.warn(`fullscreen or landscape refused: ${err}`));
+        }
+        start.disabled = true;
+        status.textContent = 'Starting…';
+        // ?viewer=1&clip=NAME|ID&frame=N start the clip viewer (spec 19 M1), as --viewer --clip --frame do;
+        // ?quickstart=1&teams=A,B the M2 demo, as --quickstart --teams A B do (spec 16 §16.7);
+        // ?match=1&teams=A,B&duration=X&half_ms=N the M3 two-human match, as --match --teams A B --duration X
+        // --half-ms N do (half_ms is the session's options.half_ms); &humans=1 one human against the CPU and &cpu=1
+        // CPU v CPU (the M4 demo), as --humans 1 and --cpu do, &difficulty=easy|normal|hard|0..1 the CPU's
+        // difficulty, as --difficulty; &seed=N the match's seed, as --seed (AI-4); &ai_debug=1 starts either with the radar's AI debug layer on, as --ai-debug
+        // (F2 cycles it), &ai_debug=control|threat|formation|formation1|search|duties|duties1|limits in that mode (AI-5…AI-11), as --ai-debug=NAME. Values pass through: the app range-checks them.
+        const query = new URLSearchParams(location.search);
+        const args = [];
+        // ?textures=1: the KTX2 check of M5 T3, as --texture-demo.
+        if (query.get('textures') === '1') args.push('--texture-demo');
+        // ?ui_gallery=1[&ui_theme=NAME][&ui_text=large|xlarge][&ui_targets=1][&ui_motion=reduced][&ui_scale=X]
+        // [&ui_section=NAME]: the game UI's gallery page over the frame (UI-0, spec 12 §12.7.9), as --ui-gallery
+        // [--ui-theme NAME] [--ui-text SIZE] [--ui-targets] [--ui-motion reduced] [--ui-scale X] [--ui-section NAME].
+        // Live: F9 high contrast, F10 colour vision, Q / E the section (the browser keeps F3, F11, F12; the mock-up's
+        // Accessibility rows switch every theme). &ui_theme= also colours a match's HUD (UI-0 Stage 6).
+        if (query.get('ui_gallery') === '1') args.push('--ui-gallery');
+        if (query.has('ui_theme')) args.push('--ui-theme', query.get('ui_theme'));
+        if (query.has('ui_text')) args.push('--ui-text', query.get('ui_text'));
+        if (query.get('ui_targets') === '1') args.push('--ui-targets');
+        if (query.has('ui_motion')) args.push('--ui-motion', query.get('ui_motion'));
+        if (query.has('ui_scale')) args.push('--ui-scale', query.get('ui_scale'));
+        if (query.has('ui_section')) args.push('--ui-section', query.get('ui_section'));
+        // Without a mode the front end starts at its title (M6 T1, spec 12 §12.9); &page=ID starts it at a menu page
+        // over its natural stack, as --page ID, and &ui_keys=LIST presses keys there (or on the gallery), as --ui-keys.
+        if (query.has('page')) args.push('--page', query.get('page'));
+        if (query.has('ui_keys')) args.push('--ui-keys', query.get('ui_keys'));
+        if (query.get('viewer') === '1') args.push('--viewer');
+        if (query.has('clip')) args.push('--clip', query.get('clip'));
+        if (query.has('frame')) args.push('--frame', query.get('frame'));
+        if (query.get('quickstart') === '1') args.push('--quickstart');
+        if (query.get('match') === '1') args.push('--match');
+        if (query.has('duration')) args.push('--duration', query.get('duration'));
+        if (query.has('half_ms')) args.push('--half-ms', query.get('half_ms'));
+        if (query.has('humans')) args.push('--humans', query.get('humans'));
+        if (query.get('cpu') === '1') args.push('--cpu');
+        if (query.has('difficulty')) args.push('--difficulty', query.get('difficulty'));
+        if (query.has('seed')) args.push('--seed', query.get('seed'));
+        // &quit_after_ticks=N: the run stops stepping after tick N and holds that tick's frame for a capture (M13 W2,
+        // the frame comparison against native), as --quit-after-ticks.
+        if (query.has('quit_after_ticks')) args.push('--quit-after-ticks', query.get('quit_after_ticks'));
+        // &auto_switch=on|off|possession_only|nearest: the auto-switch mode of M6 T5 and M16 SW1 (spec 08 §8.8), as --auto-switch.
+        if (query.has('auto_switch')) args.push('--auto-switch', query.get('auto_switch'));
+        // &penalties=1: a level match ends in a penalty shoot-out (M7 S1, spec 04 §4.9), as --penalties.
+        if (query.get('penalties') === '1') args.push('--penalties');
+        // &match_menus=0: no Pause, PhaseMenu or GameOver (M6 T10, spec 12 §12.9.3), as --no-match-menus: the match
+        // scenarios of web-match.mjs play as in M5 (Enter opens the replay, the match plays on past full time).
+        if (query.get('match_menus') === '0') args.push('--no-match-menus');
+        // &menu_half_ms=N&menu_seed=N: the matches the pages start play halves of N match-ms on a fixed seed (M6 T15,
+        // web-match.mjs loop, spec 18 §18.2), as --menu-half-ms and --menu-seed.
+        if (query.has('menu_half_ms')) args.push('--menu-half-ms', query.get('menu_half_ms'));
+        if (query.has('menu_seed')) args.push('--menu-seed', query.get('menu_seed'));
+        // &career_half_minutes=N: the career's 3D matches play halves of N minutes (M12 G2, web-career.mjs), as
+        // --career-half-minutes.
+        if (query.has('career_half_minutes')) args.push('--career-half-minutes', query.get('career_half_minutes'));
+        if (query.has('teams')) args.push('--teams', ...query.get('teams').split(',', 2));
+        if (query.get('ai_debug') === '1') args.push('--ai-debug');
+        else if (query.has('ai_debug')) args.push('--ai-debug=' + query.get('ai_debug'));
+        // ?autostart=1 has no gesture, so no AudioContext may start: the match runs muted and logs it once (spec 11.5).
+        if (query.get('autostart') === '1') args.push('--mute');
+        if (query.has('camera')) args.push('--camera', query.get('camera'));
+        // ?sky=sunset|day|evening: the stadium light preset of M5 T9, as --sky.
+        if (query.has('sky')) args.push('--sky', query.get('sky'));
+        // &stadium=ID: the ground (M13 SB2), as --stadium (classic, or a generated ground; its pack is fetched first);
+        // &attendance=0..1: the crowd's fill, as --attendance (the exhibition's default otherwise).
+        if (query.has('stadium')) args.push('--stadium', query.get('stadium'));
+        if (query.has('attendance')) args.push('--attendance', query.get('attendance'));
+        // &cvd_sim=protan|deutan|tritan: the colour-vision preview of M7 R1, as --cvd-sim (a developer view; M7 U6).
+        if (query.has('cvd_sim')) args.push('--cvd-sim', query.get('cvd_sim'));
+        // ?bench=1[&quality=low|medium|high]: the frame-time bench of M5 T19 (spec 17 §17.5), as --bench; it pins its level.
+        if (query.get('bench') === '1') args.push('--bench');
+        // ?quality=low|medium|high|auto: the quality preset of M5 T18, as --quality; without it the game auto-detects.
+        if (query.has('quality')) args.push('--quality', query.get('quality'));
+        // &hdr=off|on: graphics.hdr for the run, as --hdr; &hdr_display=WHITE,HEADROOM takes the display as HDR with
+        // that page white and headroom (M13 WH, spec 10 §10.17; headless Chrome reports no HDR), as --hdr-display.
+        if (query.has('hdr')) args.push('--hdr', query.get('hdr'));
+        if (query.has('hdr_display')) args.push('--hdr-display', ...query.get('hdr_display').split(',', 2));
+        // ?body=<name>: the body of data/characters/<name>/ (M16 MP1, the Mixamo body ch38); as --body. Without it the
+        // default body.
+        if (query.has('body')) args.push('--body', query.get('body'));
+        // &settings_set=PATH=VALUE and &settings_get=PATH: the settings' developer hooks (M6 T2, web-match.mjs persist), as
+        // --settings-set and --settings-get: set settings and save them to /persist (IndexedDB), or log one.
+        // settings_set may repeat, one --settings-set per pair (M13 TC: Custom's TAA needs two, web-match.mjs taa).
+        for (const v of query.getAll('settings_set')) args.push('--settings-set', v);
+        if (query.has('settings_get')) args.push('--settings-get', query.get('settings_get'));
+        // ?size=WxH is the shell's (sizeCanvas above): the game reads the drawable size from the canvas.
+        await createFootballman({
+          canvas,
+          arguments: args,
+          locateFile: (path) => path,
+          setStatus: (text) => { status.textContent = text; },
+          print: (text) => console.log(text),
+          printErr: (text) => console.warn(text),
+        });
+        overlay.classList.add('hidden');
+        document.body.classList.add('started');
+        canvas.focus();
+      };
+      start.addEventListener('click', boot, { once: true });
+      // The press-to-start click is the gesture that allows audio (REQ-AUD-020); `?autostart=1` skips the gate for
+      // automated smoke tests and runs muted.
+      if (new URLSearchParams(location.search).get('autostart') === '1') {
+        boot();
+      }
+    } catch (err) {
+      fail(err);
+    }
+  </script>
+</body>
+</html>
