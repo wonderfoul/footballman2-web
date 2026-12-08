@@ -39194,6 +39194,11 @@ SOFTWARE.
   },
   "voices": {
     "max": 32
+  },
+  "web": {
+    "period_ms": 33,
+    "stream_ahead_ms": 2000,
+    "stream_chunk_ms": 100
   }
 }
 {
