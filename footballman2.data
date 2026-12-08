@@ -35,13 +35,13 @@
     "title": "GameplayFootball animation clips (clips.json, root paths, body-part poses, ozz animations)"
   },
   {
-    "attribution": "Mixamo animations (mixamo.com, Adobe): Goalkeeper Drop Kick, Goalkeeper Overhand Throw, Goalkeeper Pass, Goalkeeper Catch (3), Goalkeeper Miss, Goalkeeper Idle, Goalkeeper Idle (2) and Offensive Idle downloaded by the Project Owner on 2026-12-06; Victory, Sad Idle, Breathing Idle and Looking Around on 2026-12-07; Adobe's Mixamo terms read on 2026-12-04. Retargeted to the reference rig by tools/anim-retarget (M15 AN3); the derived data/anims supplement_* and presentation_* files fall under the same terms. Mixamo terms, no standalone redistribution: they ship only inside the built game (spec 15 §15.2.2); the raw FBX stay outside the repository",
+    "attribution": "Mixamo animations (mixamo.com, Adobe): Goalkeeper Drop Kick, Goalkeeper Overhand Throw, Goalkeeper Pass, Goalkeeper Catch (3), Goalkeeper Miss, Goalkeeper Idle, Goalkeeper Idle (2) and Offensive Idle downloaded by the Project Owner on 2026-12-06; Victory, Sad Idle, Breathing Idle and Looking Around on 2026-12-07; Fast Run downloaded on 2026-12-06 and fitted as the re-skin of GameplayFootball's templates/sprintD000 (anims_src/supplement/reskin, M15 SP); Adobe's Mixamo terms read on 2026-12-04. Retargeted to the reference rig by tools/anim-retarget (M15 AN3, SP); the derived data/anims supplement_* and presentation_* files and the 78 movement_generated_*sprintd000* transitions generated from the re-skin fall under the same terms. Mixamo terms, no standalone redistribution: they ship only inside the built game (spec 15 §15.2.2); the raw FBX stay outside the repository",
     "author": "Adobe (Mixamo)",
     "license": "custom",
     "license_file": "anims_src/supplement/license.txt",
     "path": "anims_src/supplement/",
     "source": "https://www.mixamo.com/ (the Project Owner's downloads, Ch38, binary FBX without skin, 60 fps; per clip the file, sha256, window and dates in anims_src/supplement/provenance.json)",
-    "title": "Mixamo supplement clips: the keeper group, the celebrations and the idle variants (M15 AN3)"
+    "title": "Mixamo supplement clips: the keeper group, the celebrations and the idle variants (M15 AN3), and the sprint re-skin (M15 SP)"
   },
   {
     "attribution": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. CMU subject 16 trials 16_47 (walk) and 16_32 (walk, the start), BVH from the cgspeed conversion (GitHub mirror meshula/cmu-mocap), retargeted to the reference rig by tools/anim-retarget (M15 TW); the derived data/anims supplement_stroll_movement_* files fall under the same terms",
@@ -11601,7 +11601,14 @@ SOFTWARE.
     "spread": 0.17
   },
   "margin": 0.052,
+  "menus": {
+    "long_press_ms": 500,
+    "slop_dp": 10
+  },
   "pause": {
+    "radius": 0.05
+  },
+  "radar": {
     "radius": 0.05
   },
   "small": {
@@ -37874,6 +37881,40 @@ SOFTWARE.
     "w_balance": 0.4,
     "w_header": 0.6
   },
+  "duel": {
+    "attacker_acceleration": 0.1,
+    "attacker_agility": 0.14,
+    "attacker_balance": 0.08,
+    "attacker_ballcontrol": 0.18,
+    "attacker_calmness": 0.06,
+    "attacker_dribble": 0.36,
+    "attacker_vision": 0.05,
+    "beaten_max_ms": 1000,
+    "clamp_max": 0.88,
+    "clamp_min": 0.12,
+    "cone_deg": 60.0,
+    "cover_bonus": 0.12,
+    "cover_m": 1.0,
+    "cut_min_deg": 30.0,
+    "defender_agility": 0.08,
+    "defender_balance": 0.16,
+    "defender_positioning": 0.28,
+    "defender_reaction": 0.16,
+    "defender_resilience": 0.06,
+    "defender_tackle": 0.22,
+    "enabled": true,
+    "parity_logit": 0.81,
+    "range_m": 5.0,
+    "recover_max_ms": 500,
+    "recover_saved_ms": 200,
+    "recover_speed_kept": 0.85,
+    "recover_step_ms": 20,
+    "slope": 2.4,
+    "speed_accel_min": 0.65,
+    "speed_bonus": 0.04,
+    "speed_penalty": 0.03,
+    "sprint_only": true
+  },
   "movement": {
     "action_curve": 0.7,
     "action_factor": 0.0,
@@ -42684,6 +42725,33 @@ SOFTWARE.
         -1
       ],
       "clamp": 3
+    },
+    "pressure": {
+      "events": {
+        "derby_win": -12,
+        "derby_loss": 18,
+        "in_relegation_zone": 14,
+        "in_promotion_race": -10,
+        "sold_fan_favourite": 16,
+        "signed_star": -14,
+        "long_winless_run": 12,
+        "humiliating_cup_exit": 20,
+        "youth_prospect_breakthrough": -8
+      },
+      "rise_1e4": 12000,
+      "fall_1e4": 7000,
+      "gauge_max": 100,
+      "decay": 4,
+      "min_played": 5,
+      "form_window": 5,
+      "winless_losses": 3,
+      "relegation_places": 3,
+      "race_places": 5,
+      "drag_share_1e4": 5000,
+      "sensitivity_1e4": 10000,
+      "drag_divisor": 12,
+      "shown_building": 30,
+      "shown_heavy": 60
     }
   }
 }
@@ -47966,7 +48034,7 @@ Spec: chapter 07 §7.13.2 (REQ-AI-071), chapter 27 §27.3.5–27.3.6; how to ref
     "distribution": {
       "high": 8.5,
       "line_mean_max": 6.6,
-      "line_mean_min": 5.9,
+      "line_mean_min": 5.85,
       "low": 4.0,
       "mean_max": 6.6,
       "mean_min": 6.0,
@@ -48688,7 +48756,7 @@ The derivative here is offered under the same terms (CC0 1.0). Credit is given a
       "kind": "reference",
       "licence": "Unlicense",
       "name": "GameplayFootball",
-      "note": "The match engine's design and constants, the animation clips, player meshes, skins and sounds",
+      "note": "The match engine's design, its gameplay values and control bindings, the animation clips and the player rig, the body-part collision boxes, two crowd loops and two whistles",
       "url": "https://github.com/BazkieBumpercar/GameplayFootball"
     },
     {
@@ -48704,7 +48772,7 @@ The derivative here is offered under the same terms (CC0 1.0). Credit is given a
       "kind": "reference",
       "licence": "Unlicense",
       "name": "GameplayFootball, the vi3itor fork",
-      "note": "The source the clips, meshes, skins and sounds were taken from",
+      "note": "The source the clips, the rig, the collision boxes and the sounds were taken from",
       "url": "https://github.com/vi3itor/GameplayFootball"
     },
     {
@@ -60943,6 +61011,11 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
   "description": "The career's News page (spec 26 §26.2 News; M12 U3): a tab of the career shell.",
   "pages": [
     {
+      "actions": {
+        "news_back": { "op": "page" },
+        "news_club_next": { "op": "page" },
+        "news_club_previous": { "op": "page" }
+      },
       "back": "none",
       "default_focus": "news-filter-all",
       "document": "pages/career/news.rml",
@@ -62177,7 +62250,7 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
     </div>
     <div class="career-side" id="clubs-card"></div>
   </div>
-  <div class="career-plain-buttons" id="clubs-buttons" fm-zone="horizontal"><div class="fm-button fm-motion-control" id="clubs-unemployed" fm-action="unemployed"><div class="fm-button-face"><div>#career_start.unemployed</div></div></div></div>
+  <div class="career-plain-buttons" id="clubs-buttons" fm-zone="horizontal"><div class="fm-button fm-motion-control" id="clubs-back" fm-action="back"><div class="fm-button-face"><div>#hints.back</div></div></div><div class="fm-button fm-motion-control" id="clubs-unemployed" fm-action="unemployed"><div class="fm-button-face"><div>#career_start.unemployed</div></div></div></div>
   <div class="career-status" id="career-status" fm-data="1"></div>
 </div>
 </body>
@@ -62575,21 +62648,28 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
   <title>#career_daily.news_document</title>
   <link type="text/template" href="shell.rml"/>
 </head>
-<!-- News (spec 26 §26.2 News, REQ-MUI-002; M12 U3): the news table (game::career::Table, fm-table news: date, category, headline, the newest first) with All, My club (the team filter) and a chip for each category; a row opened shows its article under the table (news-detail, game::career NewsPage from Provider::news_detail); the press moods over the table (news-press, Provider::press_moods; M15 PX1). -->
+<!-- News (spec 26 §26.2 News, REQ-MUI-002; M12 U3; M15 NW2 after Openfoot Manager's news page, design only): the press moods (news-press, Provider::press_moods; M15 PX1); the feed (news-feed): the category chips (a chip a category the news holds) and the club filter (news-club, Provider::news_clubs / set_news_club) on one row, then the "news" table written as cards by game::career NewsPage (the page's first article featured full width, the others a grid); an opened article is read in news-article in place of the feed, with Back. -->
 <body template="career" id="career-news" class="fm-motion-page career-page">
   <div class="career-page-heading fm-display-m">#career_daily.news_heading</div>
   <div class="career-detail" id="news-press"></div>
-  <div class="career-table" id="news-table" fm-table="news" fm-page-size="8" fm-focus-rows="1">
-    <div class="career-filter" id="news-filter" fm-zone="horizontal"><div class="career-segment fm-motion-control is-current" id="news-filter-all" fm-filter="all"><div>#career_daily.filter_all</div></div><div class="career-segment fm-motion-control" id="news-filter-mine" fm-filter="mine"><div>#career_daily.filter_mine</div></div><div class="career-segment fm-motion-control" id="news-filter-match_report" fm-filter="match_report"><div>#career_session.news_category_match_report</div></div><div class="career-segment fm-motion-control" id="news-filter-league_roundup" fm-filter="league_roundup"><div>#career_session.news_category_league_roundup</div></div><div class="career-segment fm-motion-control" id="news-filter-standings_update" fm-filter="standings_update"><div>#career_session.news_category_standings_update</div></div><div class="career-segment fm-motion-control" id="news-filter-transfer_rumour" fm-filter="transfer_rumour"><div>#career_session.news_category_transfer_rumour</div></div><div class="career-segment fm-motion-control" id="news-filter-transfer_roundup" fm-filter="transfer_roundup"><div>#career_session.news_category_transfer_roundup</div></div><div class="career-segment fm-motion-control" id="news-filter-injury_news" fm-filter="injury_news"><div>#career_session.news_category_injury_news</div></div><div class="career-segment fm-motion-control" id="news-filter-managerial_change" fm-filter="managerial_change"><div>#career_session.news_category_managerial_change</div></div><div class="career-segment fm-motion-control" id="news-filter-season_preview" fm-filter="season_preview"><div>#career_session.news_category_season_preview</div></div><div class="career-segment fm-motion-control" id="news-filter-editorial" fm-filter="editorial"><div>#career_session.news_category_editorial</div></div></div>
-    <div class="career-table-scroll">
-      <div class="career-table-head" id="news-head" fm-zone="horizontal"><div class="career-th career-col-date" id="news-col-date" fm-column="date" fm-sortable="1"><div class="career-th-label">#career_daily.col_date</div><div class="career-sort-mark"></div></div><div class="career-th" id="news-col-category" fm-column="category" fm-sortable="1"><div class="career-th-label">#career_daily.col_category</div><div class="career-sort-mark"></div></div><div class="career-th career-col-grow" id="news-col-headline" fm-column="headline"><div class="career-th-label">#career_daily.col_headline</div><div class="career-sort-mark"></div></div></div>
-      <div class="career-table-body" id="news-rows" fm-zone="vertical"></div>
+  <div id="news-feed">
+    <div class="career-table is-cards news-feed" id="news-table" fm-table="news" fm-page-size="13" fm-focus-rows="1">
+      <div class="news-toolbar">
+        <div class="career-filter news-categories" id="news-filter" fm-zone="horizontal"><div class="career-segment fm-motion-control is-current" id="news-filter-all" fm-filter="all"><div>#career_daily.filter_all</div></div><div class="career-segment fm-motion-control" id="news-filter-match_report" fm-filter="match_report"><div>#career_session.news_category_match_report</div><div class="career-segment-count"></div></div><div class="career-segment fm-motion-control" id="news-filter-league_roundup" fm-filter="league_roundup"><div>#career_session.news_category_league_roundup</div><div class="career-segment-count"></div></div><div class="career-segment fm-motion-control" id="news-filter-standings_update" fm-filter="standings_update"><div>#career_session.news_category_standings_update</div><div class="career-segment-count"></div></div><div class="career-segment fm-motion-control" id="news-filter-transfer_rumour" fm-filter="transfer_rumour"><div>#career_session.news_category_transfer_rumour</div><div class="career-segment-count"></div></div><div class="career-segment fm-motion-control" id="news-filter-transfer_roundup" fm-filter="transfer_roundup"><div>#career_session.news_category_transfer_roundup</div><div class="career-segment-count"></div></div><div class="career-segment fm-motion-control" id="news-filter-injury_news" fm-filter="injury_news"><div>#career_session.news_category_injury_news</div><div class="career-segment-count"></div></div><div class="career-segment fm-motion-control" id="news-filter-managerial_change" fm-filter="managerial_change"><div>#career_session.news_category_managerial_change</div><div class="career-segment-count"></div></div><div class="career-segment fm-motion-control" id="news-filter-season_preview" fm-filter="season_preview"><div>#career_session.news_category_season_preview</div><div class="career-segment-count"></div></div><div class="career-segment fm-motion-control" id="news-filter-editorial" fm-filter="editorial"><div>#career_session.news_category_editorial</div><div class="career-segment-count"></div></div></div>
+        <div class="news-club" id="news-club" fm-zone="horizontal"><div class="news-club-label">#career_daily.news_club</div><div class="career-segment fm-motion-control" id="news-club-previous" fm-action="news_club_previous"><div>#common.arrow_previous</div></div><div class="news-club-name" id="news-club-name" fm-data="1"></div><div class="career-segment fm-motion-control" id="news-club-next" fm-action="news_club_next"><div>#common.arrow_next</div></div></div>
+      </div>
+      <div class="career-table-scroll">
+        <div class="career-table-head" id="news-head"><div class="career-th career-col-grow" id="news-col-headline" fm-column="headline"><div class="career-th-label">#career_daily.col_headline</div><div class="career-sort-mark"></div></div></div>
+        <div class="career-table-body" id="news-rows" fm-zone="vertical"></div>
+      </div>
+      <div class="career-table-empty is-absent">#career_daily.empty_news</div>
+      <div class="career-table-foot" id="news-pager" fm-zone="horizontal"><div class="career-pager-button fm-motion-control" fm-pager="previous"><div>#common.arrow_previous</div></div><div class="career-pager-text"></div><div class="career-pager-button fm-motion-control" fm-pager="next"><div>#common.arrow_next</div></div></div>
     </div>
-    <div class="career-table-empty is-absent">#career_daily.empty_news</div>
-    <div class="career-table-foot" id="news-pager" fm-zone="horizontal"><div class="career-pager-button fm-motion-control" fm-pager="previous"><div>#common.arrow_previous</div></div><div class="career-pager-text"></div><div class="career-pager-button fm-motion-control" fm-pager="next"><div>#common.arrow_next</div></div></div>
   </div>
-  <div class="career-section-heading">#career_daily.article_heading</div>
-  <div class="career-detail" id="news-detail"></div>
+  <div class="news-article is-absent" id="news-article">
+    <div class="news-article-bar" fm-zone="horizontal"><div class="career-segment fm-motion-control" id="news-back" fm-action="news_back"><div>#common.arrow_previous</div><div class="news-back-label">#career_daily.news_back</div></div></div>
+    <div class="news-reader" id="news-detail"></div>
+  </div>
 </body>
 </rml>
 <rml>
@@ -63205,7 +63285,7 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
       <div class="fm-hint"><div class="fm-keycap">#keys.up</div><div class="fm-keycap">#keys.down</div><div>#hints.controller</div></div>
       <div class="fm-hint"><div class="fm-keycap">#keys.left</div><div class="fm-keycap">#keys.right</div><div>#hints.side</div></div>
       <div class="fm-hint fm-hint-action" id="cs-continue" fm-action="continue"><div class="fm-keycap">#keys.enter</div><div id="cs-continue-label">#hints.continue</div></div>
-      <div class="fm-hint"><div class="fm-keycap">#keys.escape</div><div>#hints.back</div></div>
+      <div class="fm-hint fm-hint-action fm-motion-control" id="cs-back" fm-action="back"><div class="fm-keycap">#keys.escape</div><div>#hints.back</div></div>
     </div>
     <div class="fm-hint-status" id="cs-status"></div>
   </div>
@@ -63228,7 +63308,7 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
 <div class="fm-page">
   <div class="menu-header fm-display-l">#credits.heading</div>
   <div class="credits-list" id="credits-list"><div class="credits-body" id="credits-body"></div></div>
-  <div class="fm-hint-footer"><div class="fm-hints"><div class="fm-hint"><div class="fm-keycap">#credits.key_back</div><div>#credits.hint_back</div></div><div class="fm-hint"><div class="fm-keycap">#credits.key_scroll</div><div>#credits.hint_scroll</div></div></div><div class="fm-hint-status" id="credits-status"></div></div>
+  <div class="fm-hint-footer"><div class="fm-hints"><div class="fm-hint fm-hint-action fm-motion-control" id="credits-back" fm-action="back"><div class="fm-keycap">#credits.key_back</div><div>#credits.hint_back</div></div><div class="fm-hint"><div class="fm-keycap">#credits.key_scroll</div><div>#credits.hint_scroll</div></div></div><div class="fm-hint-status" id="credits-status"></div></div>
 </div>
 </body>
 </rml>
@@ -63626,7 +63706,7 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
       <div class="fm-hint"><div class="fm-keycap">#keys.up</div><div class="fm-keycap">#keys.down</div><div>#hints.option</div></div>
       <div class="fm-hint"><div class="fm-keycap">#keys.left</div><div class="fm-keycap">#keys.right</div><div>#hints.change</div></div>
       <div class="fm-hint fm-hint-action" id="mo-continue" fm-action="start"><div>#match_options.start</div></div>
-      <div class="fm-hint"><div class="fm-keycap">#keys.escape</div><div>#hints.back</div></div>
+      <div class="fm-hint fm-hint-action fm-motion-control" id="mo-back" fm-action="back"><div class="fm-keycap">#keys.escape</div><div>#hints.back</div></div>
     </div>
     <div class="fm-hint-status" id="mo-status"></div>
   </div>
@@ -63657,7 +63737,7 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
       <div class="fm-row fm-motion-row" id="pause-replay" fm-action="replay"><div class="fm-row-label">#pause.replay</div></div>
       <div class="fm-row fm-motion-row" id="pause-forfeit" fm-action="forfeit"><div class="fm-row-label">#pause.forfeit</div></div>
     </div>
-  <div class="fm-hint-footer"><div class="fm-hints"><div class="fm-hint"><div class="fm-keycap">#keys.enter</div><div>#hints.select</div></div><div class="fm-hint"><div class="fm-keycap">#keys.escape</div><div>#pause.resume</div></div></div><div class="fm-hint-status page-notice" id="pause-status" fm-notice="status"></div></div>
+  <div class="fm-hint-footer"><div class="fm-hints"><div class="fm-hint"><div class="fm-keycap">#keys.enter</div><div>#hints.select</div></div><div class="fm-hint fm-hint-action fm-motion-control" id="pause-back" fm-action="resume"><div class="fm-keycap">#keys.escape</div><div>#pause.resume</div></div></div><div class="fm-hint-status page-notice" id="pause-status" fm-notice="status"></div></div>
 </div>
 <div class="fm-scrim fm-modal" id="dialog-forfeit" fm-cancel="forfeit-cancel"><div class="fm-dialog"><div class="fm-dialog-title">#pause.forfeit_title</div><div class="fm-dialog-body">#pause.forfeit_body</div><div class="fm-dialog-buttons"><div class="fm-button fm-motion-control" id="forfeit-confirm" fm-action="forfeit"><div class="fm-button-face"><div>#pause.forfeit_confirm</div></div></div><div class="fm-button fm-motion-control" id="forfeit-cancel"><div class="fm-button-face"><div>#pause.forfeit_cancel</div></div></div></div></div></div>
 </body>
@@ -63687,7 +63767,7 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
       </div>
     </div>
   </div>
-  <div class="fm-hint-footer"><div class="fm-hints"><div class="fm-hint"><div class="fm-keycap">#keys.enter</div><div>#hints.select</div></div><div class="fm-hint"><div class="fm-keycap">#keys.escape</div><div>#phase_menu.continue</div></div></div><div class="fm-hint-status page-notice" id="phase-status" fm-notice="status"></div></div>
+  <div class="fm-hint-footer"><div class="fm-hints"><div class="fm-hint"><div class="fm-keycap">#keys.enter</div><div>#hints.select</div></div><div class="fm-hint fm-hint-action fm-motion-control" id="phase-back" fm-action="continue"><div class="fm-keycap">#keys.escape</div><div>#phase_menu.continue</div></div></div><div class="fm-hint-status page-notice" id="phase-status" fm-notice="status"></div></div>
 </div>
 </body>
 </rml>
@@ -63884,7 +63964,7 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
       <div class="fm-hint"><div class="fm-keycap">#keys.up</div><div class="fm-keycap">#keys.down</div><div>#hints.team</div></div>
       <div class="fm-hint"><div class="fm-keycap">#keys.left</div><div class="fm-keycap">#keys.right</div><div>#hints.change</div></div>
       <div class="fm-hint fm-hint-action" id="ts-continue" fm-action="ready"><div class="fm-keycap">#keys.enter</div><div>#team_select.ready</div></div>
-      <div class="fm-hint"><div class="fm-keycap">#keys.escape</div><div>#hints.back</div></div>
+      <div class="fm-hint fm-hint-action fm-motion-control" id="ts-back" fm-action="back"><div class="fm-keycap">#keys.escape</div><div>#hints.back</div></div>
     </div>
     <div class="fm-hint-status" id="ts-status"></div>
   </div>
@@ -64104,10 +64184,9 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
     "action_dismiss": "Dismiss",
     "action_navigate": "Open {{route}}",
     "archive_old": "Archive old",
-    "article_clubs": "About {{clubs}}",
-    "article_heading": "Article",
-    "article_meta": "{{category}} · {{date}}",
-    "article_none": "Open an article to read it.",
+    "news_all_clubs": "All clubs",
+    "news_back": "Back to the news",
+    "news_club": "Club",
     "board_confidence": "The board: {{value}}",
     "board_heading": "Board and fans",
     "col_category": "Category",
@@ -64199,6 +64278,10 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
     "press_mood_uneasy": "uneasy",
     "press_mood_upbeat": "upbeat",
     "press_none": "The papers take their view each Monday.",
+    "press_pressure": "Media pressure: {{value}} ({{word}})",
+    "press_pressure_building": "building",
+    "press_pressure_heavy": "heavy",
+    "press_pressure_quiet": "quiet",
     "press_rivals": "Rivals {{mood}}: {{clubs}}",
     "results_heading": "Results",
     "results_none": "No match has been played yet.",
@@ -64531,21 +64614,6 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
     "news_category_standings_update": "Standings",
     "news_category_transfer_roundup": "Transfers",
     "news_category_transfer_rumour": "Rumours",
-    "news_editorial": "Editorial",
-    "news_injury_news": "Injury news: {{clubs}}",
-    "news_league_roundup": "Round-up of the league",
-    "news_loan_deal": "A loan deal: {{clubs}}",
-    "news_major_transfer": "A major transfer: {{clubs}}",
-    "news_managerial_change": "A managerial change: {{clubs}}",
-    "news_match_report": "Match report: {{clubs}}",
-    "news_season_awards": "The season’s awards",
-    "news_season_preview": "Season preview",
-    "news_standings_update": "The table after the round",
-    "news_transfer_roundup": "Transfer round-up",
-    "news_transfer_rumour": "Rumour: {{clubs}}",
-    "news_title_race": "Title race: {{clubs}}",
-    "news_unbeaten_run": "Unbeaten run: {{clubs}}",
-    "news_preseason_digest": "Preseason digest",
     "priority_high": "High",
     "priority_low": "Low",
     "priority_normal": "Normal",
@@ -64564,8 +64632,7 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
     "zone_playoff": "Play-off",
     "zone_promotion": "Promotion",
     "zone_relegation": "Relegation",
-    "error_package": "There is no such world package.",
-    "news_press_conference": "Press conference: {{clubs}}"
+    "error_package": "There is no such world package."
   },
   "career_squad": {
     "col_age": "Age",
@@ -65733,31 +65800,6 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
     "message_save_notice": "Your save was made by version {{version}} and has been brought up to date. {{quarantined}} entries could not be read and were set aside.",
     "message_press_reaction_calms": "Asked about the talk of a move, {{player}} told reporters he is settled and focused on his football here. The speculation has cooled, and he seems lighter for it.",
     "message_press_reaction_fuels": "Asked about the talk of a move, {{player}} would not rule anything out. The papers have taken it as a hint, the speculation has grown, and he seems unsettled by it.",
-    "news_match_report_league_home_win": "{{home}} beat {{away}} {{home_goals}}-{{away_goals}} at home in the {{competition}}.",
-    "news_match_report_league_away_win": "{{away}} won {{away_goals}}-{{home_goals}} away to {{home}} in the {{competition}}.",
-    "news_match_report_league_draw": "{{home}} and {{away}} shared the points, {{home_goals}}-{{away_goals}}, in the {{competition}}.",
-    "news_match_report_cup_home_win": "{{home}} got the better of {{away}}, {{home_goals}}-{{away_goals}}, in the {{competition}}.",
-    "news_match_report_cup_away_win": "{{away}} won at {{home}}, {{away_goals}}-{{home_goals}}, in the {{competition}}.",
-    "news_match_report_cup_draw": "{{home}} and {{away}} drew {{home_goals}}-{{away_goals}} in the {{competition}}.",
-    "news_league_roundup": "Matchday {{matchday}} of the {{competition}}: {{matches}} matches and {{goals}} goals. The match of the round: {{home}} {{home_goals}}-{{away_goals}} {{away}}.",
-    "news_title_race": "At the top of the {{competition}} it is {{leader}} on {{leader_points}} points and {{challenger}} on {{challenger_points}}, a gap of {{gap}}. The title is far from decided.",
-    "news_unbeaten_run": "{{club}} have gone {{run}} matches in the {{competition}} without defeat, the longest unbeaten run of any club.",
-    "news_preseason_digest_quiet": "The {{competition}} season of {{season}} is still ahead of us, and no friendly was played this week.",
-    "news_preseason_digest_results": "Friendlies this week in the {{competition}} preseason: {{results}}, with {{goals}} goals between them. No club has gone through the friendlies unbeaten yet.",
-    "news_preseason_digest_results_unbeaten": "Friendlies this week in the {{competition}} preseason: {{results}}, with {{goals}} goals between them. {{unbeaten_first}} head the {{unbeaten}} clubs still unbeaten in the friendlies.",
-    "news_standings_update": "{{leader}} lead the {{competition}}. The top scorer is {{scorer}}, with {{goals}} goals.",
-    "news_transfer_rumour": "There is talk that {{player}} could be on the move from {{club}}.",
-    "news_transfer_roundup": "The week's dearest move: {{player}} went from {{seller}} to {{buyer}} for {{fee}}.",
-    "news_major_transfer": "{{buyer}} have signed {{player}} from {{seller}} for {{fee}}.",
-    "news_loan_deal": "{{borrower}} have taken {{player}} on loan from {{parent}} until {{end}}.",
-    "news_injury_news": "{{player}} of {{club}} is out for {{days}} days.",
-    "news_managerial_change_dismissed": "{{club}} have dismissed their manager.",
-    "news_managerial_change_interim": "{{club}} have named an interim manager.",
-    "news_managerial_change_generated": "{{club}} have appointed a new manager, {{manager}}.",
-    "news_managerial_change_from_unemployed": "{{club}} have hired {{manager}}, who was out of work.",
-    "news_season_preview": "The {{competition}} season of {{season}} is about to begin. {{favourite}} and {{second}} are the clubs to beat.",
-    "news_season_awards": "The awards of {{season}}: {{player}} of {{club}} is the player of the year, with an average rating of {{rating}}. The golden boot goes to {{scorer}} with {{goals}} goals.",
-    "news_editorial": "Nothing more to add this week.",
     "word_sponsor_0": "Northwind Energy",
     "word_sponsor_1": "Brightfield Foods",
     "word_sponsor_2": "Harbourline Shipping",
@@ -65847,10 +65889,195 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
     "word_press_player_0": "He is a pleasure to work with, and he was excellent.",
     "word_press_player_1": "He can do better, and he knows it.",
     "word_press_player_2": "I do not talk about individuals; it is a team game.",
-    "news_press_conference_quote": "“{{result_answer}}” That was the verdict of the {{club}} manager after {{home}} {{home_goals}}-{{away_goals}} {{away}}. On the plan: “{{tactics_answer}}” To the supporters: “{{fans_answer}}” And on the next match: “{{ahead_answer}}”",
-    "news_press_conference_conference": "The {{club}} manager faced the press after {{home}} {{home_goals}}-{{away_goals}} {{away}}. On the result: “{{result_answer}}” On the plan: “{{tactics_answer}}” To the supporters: “{{fans_answer}}” And on the next match: “{{ahead_answer}}”",
-    "news_press_conference_quote_player": "“{{result_answer}}” That was the verdict of the {{club}} manager after {{home}} {{home_goals}}-{{away_goals}} {{away}}. On the plan: “{{tactics_answer}}” To the supporters: “{{fans_answer}}” And on the next match: “{{ahead_answer}}” Asked about {{player}}: “{{player_answer}}”",
-    "news_press_conference_conference_player": "The {{club}} manager faced the press after {{home}} {{home_goals}}-{{away_goals}} {{away}}. On the result: “{{result_answer}}” On the plan: “{{tactics_answer}}” To the supporters: “{{fans_answer}}” And on the next match: “{{ahead_answer}}” Asked about {{player}}: “{{player_answer}}”"
+    "headline_match_report_league_home_win_0": "{{home}} {{home_goals}}-{{away_goals}} {{away}}: home comforts",
+    "headline_match_report_league_home_win_1": "{{home}} hold firm to beat {{away}}",
+    "headline_match_report_league_home_win_2": "Matchday {{matchday}}: {{home}} too strong for {{away}}",
+    "news_match_report_league_home_win_0": "{{home}} beat {{away}} {{home_goals}}-{{away_goals}} on matchday {{matchday}} of the {{competition}}. The home crowd went away happy.",
+    "news_match_report_league_home_win_1": "Matchday {{matchday}} of the {{competition}} belonged to {{home}}. They saw off {{away}} {{home_goals}}-{{away_goals}} in front of their own supporters.",
+    "news_match_report_league_home_win_2": "{{away}} travelled in hope and left with nothing. {{home}} won {{home_goals}}-{{away_goals}} on matchday {{matchday}} of the {{competition}}.",
+    "headline_match_report_league_away_win_0": "{{home}} {{home_goals}}-{{away_goals}} {{away}}: the visitors take the points",
+    "headline_match_report_league_away_win_1": "{{away}} win at {{home}}",
+    "headline_match_report_league_away_win_2": "{{away}} leave {{home}} with all three points",
+    "news_match_report_league_away_win_0": "{{away}} won {{away_goals}}-{{home_goals}} at {{home}} on matchday {{matchday}} of the {{competition}}. It was a result that quietened the home end.",
+    "news_match_report_league_away_win_1": "There was no home advantage for {{home}} on matchday {{matchday}}. {{away}} came away with a {{away_goals}}-{{home_goals}} win in the {{competition}}.",
+    "news_match_report_league_away_win_2": "{{away}} made the trip count on matchday {{matchday}} of the {{competition}}. They beat {{home}} {{away_goals}}-{{home_goals}} on their opponents' ground.",
+    "headline_match_report_league_draw_0": "{{home}} {{home_goals}}-{{away_goals}} {{away}}: nothing to separate them",
+    "headline_match_report_league_draw_1": "{{home}} and {{away}} settle for a point each",
+    "headline_match_report_league_draw_2": "All square at {{home}}",
+    "news_match_report_league_draw_0": "{{home}} and {{away}} drew {{home_goals}}-{{away_goals}} on matchday {{matchday}} of the {{competition}}. Neither side could find a winner.",
+    "news_match_report_league_draw_1": "The points were shared on matchday {{matchday}} of the {{competition}}. {{home}} and {{away}} finished level at {{home_goals}}-{{away_goals}}.",
+    "news_match_report_league_draw_2": "A {{home_goals}}-{{away_goals}} draw between {{home}} and {{away}} on matchday {{matchday}} gives both clubs a point. Neither will be fully satisfied with it.",
+    "headline_match_report_cup_home_win_0": "{{home}} {{home_goals}}-{{away_goals}} {{away}}: a cup night for the hosts",
+    "headline_match_report_cup_home_win_1": "{{home}} beat {{away}} in the {{competition}}",
+    "headline_match_report_cup_home_win_2": "Home win for {{home}} in the {{competition}}",
+    "news_match_report_cup_home_win_0": "{{home}} beat {{away}} {{home_goals}}-{{away_goals}} on their own ground in the {{competition}}. Cup football asks for nerve, and the hosts had enough of it.",
+    "news_match_report_cup_home_win_1": "In the {{competition}}, {{home}} got the better of {{away}}, {{home_goals}}-{{away_goals}}. They did it in front of their own supporters.",
+    "news_match_report_cup_home_win_2": "{{away}} came looking for a cup upset and did not find one. {{home}} won {{home_goals}}-{{away_goals}} in the {{competition}}.",
+    "headline_match_report_cup_away_win_0": "{{home}} {{home_goals}}-{{away_goals}} {{away}}: a cup win on the road for {{away}}",
+    "headline_match_report_cup_away_win_1": "{{away}} beat {{home}} in the {{competition}}",
+    "headline_match_report_cup_away_win_2": "{{away}} spoil the cup night at {{home}}",
+    "news_match_report_cup_away_win_0": "{{away}} won {{away_goals}}-{{home_goals}} at {{home}} in the {{competition}}. It is a cup result the home crowd will want to forget.",
+    "news_match_report_cup_away_win_1": "In the {{competition}}, {{away}} beat {{home}} {{away_goals}}-{{home_goals}}. They did it on their opponents' ground.",
+    "news_match_report_cup_away_win_2": "Cup ties away from home are rarely easy. {{away}} still won {{away_goals}}-{{home_goals}} at {{home}} in the {{competition}}.",
+    "headline_match_report_cup_draw_0": "{{home}} {{home_goals}}-{{away_goals}} {{away}}: level in the {{competition}}",
+    "headline_match_report_cup_draw_1": "{{home}} and {{away}} draw in the {{competition}}",
+    "headline_match_report_cup_draw_2": "No winner in open play between {{home}} and {{away}}",
+    "news_match_report_cup_draw_0": "{{home}} and {{away}} drew {{home_goals}}-{{away_goals}} in the {{competition}}. Open play could not settle the tie.",
+    "news_match_report_cup_draw_1": "Nothing separated {{home}} and {{away}} in the {{competition}}. The match finished {{home_goals}}-{{away_goals}}.",
+    "news_match_report_cup_draw_2": "The {{competition}} tie between {{home}} and {{away}} ended {{home_goals}}-{{away_goals}}. It was a tight contest from start to finish.",
+    "headline_match_report_friendly_home_win_0": "{{home}} {{home_goals}}-{{away_goals}} {{away}}: a friendly win for the hosts",
+    "headline_match_report_friendly_home_win_1": "{{home}} beat {{away}} in a friendly",
+    "headline_match_report_friendly_home_win_2": "Preseason win for {{home}}",
+    "news_match_report_friendly_home_win_0": "{{home}} beat {{away}} {{home_goals}}-{{away_goals}} in a friendly. It was a useful run-out before the {{competition}} season.",
+    "news_match_report_friendly_home_win_1": "In a preseason friendly, {{home}} saw off {{away}} {{home_goals}}-{{away_goals}}. The result counts for nothing, but the minutes in the legs count for a lot.",
+    "news_match_report_friendly_home_win_2": "{{home}} won {{home_goals}}-{{away_goals}} against {{away}} in a friendly. Both sides are building up their fitness for the {{competition}}.",
+    "headline_match_report_friendly_away_win_0": "{{home}} {{home_goals}}-{{away_goals}} {{away}}: a friendly win for the visitors",
+    "headline_match_report_friendly_away_win_1": "{{away}} beat {{home}} in a friendly",
+    "headline_match_report_friendly_away_win_2": "Preseason win on the road for {{away}}",
+    "news_match_report_friendly_away_win_0": "{{away}} won {{away_goals}}-{{home_goals}} at {{home}} in a friendly. It was a useful run-out before the {{competition}} season.",
+    "news_match_report_friendly_away_win_1": "In a preseason friendly, {{away}} beat {{home}} {{away_goals}}-{{home_goals}}. Nothing was at stake, but both managers will have learned something.",
+    "news_match_report_friendly_away_win_2": "{{away}} took a {{away_goals}}-{{home_goals}} friendly win at {{home}}. The clubs are working on their fitness for the new season.",
+    "headline_match_report_friendly_draw_0": "{{home}} {{home_goals}}-{{away_goals}} {{away}}: level in a friendly",
+    "headline_match_report_friendly_draw_1": "{{home}} and {{away}} draw a friendly",
+    "headline_match_report_friendly_draw_2": "No winner in the friendly at {{home}}",
+    "news_match_report_friendly_draw_0": "{{home}} and {{away}} drew {{home_goals}}-{{away_goals}} in a friendly. It was a useful run-out before the {{competition}} season.",
+    "news_match_report_friendly_draw_1": "A preseason friendly between {{home}} and {{away}} finished {{home_goals}}-{{away_goals}}. The result matters less than the minutes it gave both squads.",
+    "news_match_report_friendly_draw_2": "{{home}} and {{away}} could not be separated in a friendly, which ended {{home_goals}}-{{away_goals}}. Both managers will have learned something from it.",
+    "headline_league_roundup_0": "Matchday {{matchday}} round-up: {{goals}} goals in the {{competition}}",
+    "headline_league_roundup_1": "The {{competition}} results, matchday {{matchday}}",
+    "headline_league_roundup_2": "{{home}} {{home_goals}}-{{away_goals}} {{away}} tops a busy matchday {{matchday}}",
+    "news_league_roundup_0": "Matchday {{matchday}} of the {{competition}} is done: {{matches}} matches and {{goals}} goals. The pick of the day was {{home}} {{home_goals}}-{{away_goals}} {{away}}, the highest-scoring game of the round.",
+    "news_league_roundup_1": "{{goals}} goals went in across {{matches}} matches on matchday {{matchday}} of the {{competition}}. Nowhere were there more than at {{home}}, where the hosts and {{away}} finished {{home_goals}}-{{away_goals}}.",
+    "headline_standings_update_0": "{{leader}} top the {{competition}}",
+    "headline_standings_update_1": "The table: {{leader}} lead after {{played}} games",
+    "headline_standings_update_2": "{{leader}} set the pace in the {{competition}}",
+    "news_standings_update_0": "After {{played}} matches {{leader}} lead the {{competition}} on {{leader_points}} points, with {{second}} next on {{second_points}}. The league's top scorer is {{scorer}}, with {{goals}} goals.",
+    "news_standings_update_1": "{{leader}} are the {{competition}}'s leaders this week, with {{leader_points}} points from {{played}} games. {{second}} follow on {{second_points}}, and {{scorer}} heads the scoring chart with {{goals}}.",
+    "headline_transfer_rumour_0": "{{club}} could lose {{player}}",
+    "headline_transfer_rumour_1": "Talk grows around {{player}}'s future",
+    "headline_transfer_rumour_2": "Is {{player}} on his way out of {{club}}?",
+    "news_transfer_rumour_0": "{{player}} is being talked about as a player on the move. Nothing has been agreed and {{club}} have said nothing in public, but the interest is said to be real.",
+    "news_transfer_rumour_1": "Whispers around {{club}} suggest {{player}} could leave in the coming weeks. The club is staying quiet, and for now it remains talk.",
+    "headline_transfer_roundup_0": "The week in transfers",
+    "headline_transfer_roundup_1": "Transfer round-up: {{player}} the week's biggest move",
+    "headline_transfer_roundup_2": "{{buyer}} spend big on {{player}}",
+    "news_transfer_roundup_0": "The biggest deal of the week took {{player}} from {{seller}} to {{buyer}} for {{fee}}. It was the market's main talking point.",
+    "news_transfer_roundup_1": "{{buyer}} made the week's headline signing, paying {{seller}} {{fee}} for {{player}}. No other club spent as much.",
+    "headline_major_transfer_0": "{{player}} joins {{buyer}}",
+    "headline_major_transfer_1": "{{buyer}} sign {{player}} for {{fee}}",
+    "headline_major_transfer_2": "{{player}} leaves {{seller}} for {{buyer}}",
+    "news_major_transfer_0": "{{buyer}} have signed {{player}} from {{seller}} for {{fee}}. It is one of the bigger fees of the season, and the club will expect a quick return on it.",
+    "news_major_transfer_1": "{{player}} now plays for {{buyer}} after a {{fee}} move from {{seller}}. The deal went through today, and his new club have big plans for him.",
+    "headline_loan_deal_0": "{{player}} joins {{borrower}} on loan",
+    "headline_loan_deal_1": "{{borrower}} borrow {{player}} from {{parent}}",
+    "headline_loan_deal_2": "Loan move for {{player}}",
+    "news_loan_deal_0": "{{borrower}} have taken {{player}} on loan from {{parent}} until {{end}}. {{parent}} hope the spell brings him regular football and sends him back a better player.",
+    "news_loan_deal_1": "{{player}} has left {{parent}} for {{borrower}} on a loan that runs until {{end}}. Both clubs will be watching how he settles.",
+    "headline_injury_news_0": "Blow for {{club}} as {{player}} is injured",
+    "headline_injury_news_1": "{{player}} out for {{days}} days",
+    "headline_injury_news_2": "{{club}} without {{player}}",
+    "news_injury_news_0": "{{club}} will be without {{player}} for around {{days}} days after he was hurt in training. He is one of the squad's most valuable players, so the timing could hardly be worse.",
+    "news_injury_news_1": "An injury picked up in training will keep {{player}} out for about {{days}} days. {{club}} must now plan without one of their key men.",
+    "headline_managerial_change_dismissed_0": "{{club}} part ways with their manager",
+    "headline_managerial_change_dismissed_1": "Manager dismissed by {{club}}",
+    "headline_managerial_change_dismissed_2": "Change at the top for {{club}}",
+    "news_managerial_change_dismissed_0": "{{club}} have dismissed their manager after a run of results the board could no longer accept. The search for a successor starts now.",
+    "news_managerial_change_dismissed_1": "{{club}} are looking for a new manager. The board acted after losing patience with the team's results, and a replacement will follow.",
+    "headline_managerial_change_interim_0": "{{club}} name an interim manager",
+    "headline_managerial_change_interim_1": "Caretaker in charge at {{club}}",
+    "headline_managerial_change_interim_2": "{{club}} turn to their assistant",
+    "news_managerial_change_interim_0": "{{club}} have put their assistant manager in temporary charge while they look for a permanent appointment. It is a chance for the caretaker to make a case for the job.",
+    "news_managerial_change_interim_1": "An interim manager takes over at {{club}} for now. The club say a permanent decision will come later.",
+    "headline_managerial_change_generated_0": "{{club}} appoint {{manager}}",
+    "headline_managerial_change_generated_1": "New manager at {{club}}",
+    "headline_managerial_change_generated_2": "{{manager}} takes charge of {{club}}",
+    "news_managerial_change_generated_0": "{{club}} have appointed {{manager}} as their new manager. The task is clear: steady the club and lift its results.",
+    "news_managerial_change_generated_1": "{{manager}} is the new manager of {{club}}. The board will expect to see an improvement quickly.",
+    "headline_managerial_change_from_unemployed_0": "{{club}} turn to {{manager}}",
+    "headline_managerial_change_from_unemployed_1": "{{manager}} back in work at {{club}}",
+    "headline_managerial_change_from_unemployed_2": "{{club}} hire {{manager}}",
+    "news_managerial_change_from_unemployed_0": "{{club}} have hired {{manager}}, who had been out of work. It is a fresh start for both.",
+    "news_managerial_change_from_unemployed_1": "After a spell without a club, {{manager}} is back in the game as the new manager of {{club}}. The board believe the experience will tell.",
+    "headline_season_preview_0": "The {{competition}} {{season}}: who will win it?",
+    "headline_season_preview_1": "{{favourite}} start as favourites",
+    "headline_season_preview_2": "Season preview: {{favourite}} and {{second}} the teams to beat",
+    "news_season_preview_0": "The {{competition}} season of {{season}} is about to begin. On paper {{favourite}} are the strongest club in the division, with {{second}} close behind, but a long season rarely goes to plan.",
+    "news_season_preview_1": "A new {{competition}} season, {{season}}, starts soon. Reputation makes {{favourite}} the favourites and {{second}} their closest challengers; the rest will hope to prove the predictions wrong.",
+    "headline_season_awards_0": "The awards of {{season}}",
+    "headline_season_awards_1": "{{player}} named player of the year",
+    "headline_season_awards_2": "Season {{season}}: {{player}} and {{scorer}} take the honours",
+    "news_season_awards_0": "{{player}} of {{club}} is the player of the year for {{season}}, with an average rating of {{rating}}. The golden boot goes to {{scorer}}, who scored {{goals}} goals.",
+    "news_season_awards_1": "Season {{season}} ends with {{player}} of {{club}} as player of the year after averaging {{rating}}. {{scorer}} finishes as the top scorer with {{goals}} goals.",
+    "headline_editorial_0": "From the editor",
+    "headline_editorial_1": "A word from the desk",
+    "headline_editorial_2": "Editor's note",
+    "news_editorial_0": "It has been a quiet week. There is nothing more to report for now.",
+    "headline_press_conference_quote_0": "{{club}} manager speaks after {{home}} {{home_goals}}-{{away_goals}} {{away}}",
+    "headline_press_conference_quote_1": "{{club}} manager faces the press",
+    "headline_press_conference_quote_2": "What the {{club}} manager said",
+    "headline_press_conference_conference_0": "{{club}} manager speaks after {{home}} {{home_goals}}-{{away_goals}} {{away}}",
+    "headline_press_conference_conference_1": "{{club}} manager faces the press",
+    "headline_press_conference_conference_2": "What the {{club}} manager said",
+    "headline_press_conference_quote_player_0": "{{club}} manager speaks after {{home}} {{home_goals}}-{{away_goals}} {{away}}",
+    "headline_press_conference_quote_player_1": "{{club}} manager asked about {{player}}",
+    "headline_press_conference_quote_player_2": "What the {{club}} manager said about {{player}}",
+    "headline_press_conference_conference_player_0": "{{club}} manager speaks after {{home}} {{home_goals}}-{{away_goals}} {{away}}",
+    "headline_press_conference_conference_player_1": "{{club}} manager asked about {{player}}",
+    "headline_press_conference_conference_player_2": "What the {{club}} manager said about {{player}}",
+    "headline_title_race_0": "Title race: {{leader}} and {{challenger}} neck and neck",
+    "headline_title_race_1": "{{challenger}} keep {{leader}} in sight",
+    "headline_title_race_2": "The {{competition}} title race heats up",
+    "news_title_race_0": "At the top of the {{competition}} it is {{leader}} on {{leader_points}} points and {{challenger}} on {{challenger_points}}. With so little between them, every match from here carries weight.",
+    "news_title_race_1": "{{challenger}} are keeping the pressure on {{leader}} in the {{competition}}: {{challenger_points}} points against the leaders' {{leader_points}}. The title is far from decided.",
+    "headline_unbeaten_run_0": "{{club}} unbeaten in {{run}}",
+    "headline_unbeaten_run_1": "Nobody can beat {{club}}",
+    "headline_unbeaten_run_2": "The unbeaten run goes on for {{club}}",
+    "news_unbeaten_run_0": "{{club}} have now gone {{run}} matches in the {{competition}} without defeat, the longest unbeaten run of any club. Opponents are running out of ideas against them.",
+    "news_unbeaten_run_1": "{{run}} league matches, no defeats. {{club}} have the best unbeaten run in the game right now, and their supporters are starting to dream.",
+    "headline_preseason_digest_quiet_0": "Counting down to the {{competition}} season",
+    "headline_preseason_digest_quiet_1": "A quiet week before the {{competition}}",
+    "headline_preseason_digest_quiet_2": "Preseason: all quiet",
+    "news_preseason_digest_quiet_0": "The {{competition}} season of {{season}} is still ahead, and no friendly was played this week. The squads are training, and the first matches are not far away.",
+    "news_preseason_digest_quiet_1": "No friendlies this week in the {{competition}} preseason. The clubs are getting on with the work on the training ground before the {{season}} season starts.",
+    "headline_preseason_digest_results_0": "Preseason round-up: {{goals}} goals in {{results}} friendlies",
+    "headline_preseason_digest_results_1": "The week's friendlies in the {{competition}}",
+    "headline_preseason_digest_results_2": "Preseason taking shape in the {{competition}}",
+    "news_preseason_digest_results_0": "{{results}} friendlies were played this week in the {{competition}} preseason, with {{goals}} goals between them. No club has gone through its friendlies unbeaten so far.",
+    "news_preseason_digest_results_1": "The {{competition}} preseason went on with {{results}} friendlies and {{goals}} goals this week. Every club has lost at least once, so there is no clear early form.",
+    "headline_preseason_digest_results_unbeaten_0": "{{unbeaten_first}} lead the unbeaten in preseason",
+    "headline_preseason_digest_results_unbeaten_1": "Preseason round-up: {{goals}} goals in {{results}} friendlies",
+    "headline_preseason_digest_results_unbeaten_2": "Friendly form: {{unbeaten_first}} still unbeaten",
+    "news_preseason_digest_results_unbeaten_0": "{{results}} friendlies were played this week in the {{competition}} preseason, with {{goals}} goals between them. Unbeaten clubs so far: {{unbeaten}}, led by {{unbeaten_first}}.",
+    "news_preseason_digest_results_unbeaten_1": "The {{competition}} preseason went on with {{results}} friendlies and {{goals}} goals this week. {{unbeaten_first}} have yet to lose a friendly; {{unbeaten}} clubs in all are still unbeaten.",
+    "article_goals_both": "{{home_scorers}} scored for {{home}}, and {{away_scorers}} for {{away}}.",
+    "article_goals_single": "{{scorers}} scored for {{club}}.",
+    "article_table_win": "The result leaves {{winner}} {{winner_place}} in the table and {{loser}} {{loser_place}}.",
+    "article_table_draw": "Afterwards {{winner}} sit {{winner_place}} in the table and {{loser}} {{loser_place}}.",
+    "article_result": "{{home}} {{home_goals}}-{{away_goals}} {{away}}",
+    "article_other_results": "Elsewhere: {{results}}.",
+    "article_deal": "{{player}} from {{seller}} to {{buyer}} for {{fee}}",
+    "article_other_deals": "Also done this week: {{deals}}.",
+    "goal_scorer": "{{name}} ({{minutes}})",
+    "goal_minute": "{{minute}}'",
+    "goal_minute_penalty": "{{minute}}' pen.",
+    "goal_minute_own": "{{minute}}' o.g.",
+    "list_and": "and",
+    "ordinal_st": "{{n}}st",
+    "ordinal_nd": "{{n}}nd",
+    "ordinal_rd": "{{n}}rd",
+    "ordinal_th": "{{n}}th",
+    "outlet_0": "The Corner Flag Courier",
+    "outlet_1": "Floodlit Weekly",
+    "outlet_2": "The Terrace Review",
+    "outlet_3": "Matchday Ledger",
+    "outlet_4": "The Window Desk",
+    "outlet_5": "Deadline Dispatch",
+    "outlet_6": "Dugout Bulletin",
+    "outlet_7": "Training Ground Notes",
+    "news_press_conference_conference_0": "The {{club}} manager faced the press after {{home}} {{home_goals}}-{{away_goals}} {{away}}. On the result: “{{result_answer}}” On the plan: “{{tactics_answer}}” To the supporters: “{{fans_answer}}” And on the next match: “{{ahead_answer}}”",
+    "news_press_conference_conference_player_0": "The {{club}} manager faced the press after {{home}} {{home_goals}}-{{away_goals}} {{away}}. On the result: “{{result_answer}}” On the plan: “{{tactics_answer}}” To the supporters: “{{fans_answer}}” And on the next match: “{{ahead_answer}}” Asked about {{player}}: “{{player_answer}}”",
+    "news_press_conference_quote_0": "“{{result_answer}}” That was the verdict of the {{club}} manager after {{home}} {{home_goals}}-{{away_goals}} {{away}}. On the plan: “{{tactics_answer}}” To the supporters: “{{fans_answer}}” And on the next match: “{{ahead_answer}}”",
+    "news_press_conference_quote_player_0": "“{{result_answer}}” That was the verdict of the {{club}} manager after {{home}} {{home_goals}}-{{away_goals}} {{away}}. On the plan: “{{tactics_answer}}” To the supporters: “{{fans_answer}}” And on the next match: “{{ahead_answer}}” Asked about {{player}}: “{{player_answer}}”"
   },
   "tips": {
     "defending": "Without the ball, S presses the opponent and A slides in.",
@@ -67791,6 +68018,170 @@ body.career-plain .fm-page { overflow-y: auto; }
 .match-subs-line.match-subs-muted { color: var(--fm-fg-muted); }
 .match-subs-line.tone-good { color: var(--fm-status-success); }
 .match-subs-line.tone-warning { color: var(--fm-status-warning); }
+
+/* ---- News (M15 NW2; Openfoot Manager's news page as the reference, design only) ------------------------------------ */
+
+/* The category chips and the club filter on one row */
+.news-toolbar { display: flex; flex-direction: row; align-items: flex-start; }
+.news-toolbar .news-categories { flex: 1 1 auto; }
+.news-club { display: flex; flex-direction: row; align-items: center; flex: 0 0 auto; margin-left: var(--fm-space-4); }
+.news-club-label { margin-right: var(--fm-space-2); color: var(--fm-fg-muted); }
+/* The stepper's arrows at least a finger's target wide (REQ-UI-124; an arrow and its padding came to 43 dp) */
+.news-club .career-segment { min-width: var(--fm-size-target); justify-content: center; }
+.news-club-name {
+  min-width: 240dp;
+  margin-right: var(--fm-space-2);
+  text-align: center;
+  font-weight: var(--fm-type-label-badge-weight);
+  color: var(--fm-fg-emphasis);
+}
+
+/* The feed: the page's first article across the width, the others three a row */
+.career-table.news-feed .career-tr.news-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  box-sizing: border-box;
+  width: 32%;
+  margin: 0 2% var(--fm-space-4) 0;
+  padding: var(--fm-card-padding);
+  background-color: var(--fm-card-bg);
+  border: var(--fm-card-border-width) var(--fm-card-border);
+  border-radius: var(--fm-card-radius);
+}
+.career-table.news-feed .career-tr.news-card:nth-child(3n+1) { margin-right: 0; }
+.career-table.news-feed .career-tr.news-card.is-featured { width: 100%; padding: var(--fm-space-5); }
+.career-table.news-feed .career-tr.news-card:hover { background-color: var(--fm-row-bg-hover); }
+.career-table.news-feed .career-tr.news-card:focus { border-color: var(--fm-focus-ring); background-color: var(--fm-row-bg-focus); }
+
+.news-card-top { display: flex; flex-direction: row; align-items: center; margin-bottom: var(--fm-space-2); }
+.news-chip {
+  padding: 0 var(--fm-space-3);
+  border: var(--fm-border-width-control) var(--fm-fg-muted);
+  border-radius: var(--fm-radius-pill);
+  font-weight: var(--fm-type-label-badge-weight);
+  font-size: var(--fm-type-label-badge-size);
+  line-height: var(--fm-type-label-badge-line);
+  letter-spacing: var(--fm-type-label-badge-tracking);
+  text-transform: var(--fm-type-label-badge-case);
+  color: var(--fm-fg-muted);
+}
+/* the chip's tone by category (its words carry the category: colour is never alone, chapter 12) */
+.news-chip.news-cat-match_report { color: var(--fm-status-success); border-color: var(--fm-status-success); }
+.news-chip.news-cat-league_roundup, .news-chip.news-cat-standings_update {
+  color: var(--fm-status-warning);
+  border-color: var(--fm-status-warning);
+}
+.news-chip.news-cat-transfer_rumour, .news-chip.news-cat-transfer_roundup, .news-chip.news-cat-season_preview {
+  color: var(--fm-fg-emphasis);
+  border-color: var(--fm-fg-emphasis);
+}
+.news-chip.news-cat-injury_news, .news-chip.news-cat-managerial_change {
+  color: var(--fm-status-danger);
+  border-color: var(--fm-status-danger);
+}
+.news-date { margin-left: var(--fm-space-3); font-size: var(--fm-type-body-s-size); line-height: var(--fm-type-body-s-line); color: var(--fm-fg-muted); }
+.news-card-top .news-date { margin-left: var(--fm-space-3); }
+
+.news-headline {
+  margin-bottom: var(--fm-space-2);
+  font-weight: var(--fm-type-label-badge-weight);
+  font-size: var(--fm-type-body-m-size);
+  line-height: var(--fm-type-body-m-line);
+  color: var(--fm-fg-emphasis);
+  white-space: normal;
+}
+.news-card.is-featured .news-headline, .news-headline.is-article {
+  font-size: var(--fm-type-display-m-size);
+  line-height: var(--fm-type-display-m-line);
+}
+
+/* The score: the clubs either side of the goals */
+.news-score { display: flex; flex-direction: row; align-items: center; margin-bottom: var(--fm-space-2); }
+.news-score-club { font-size: var(--fm-type-body-s-size); line-height: var(--fm-type-body-s-line); color: var(--fm-fg-default); }
+.news-score-chip {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  margin: 0 var(--fm-space-2);
+  padding: 0 var(--fm-space-2);
+  border-radius: var(--fm-radius-s);
+  background-color: var(--fm-row-bg-focus);
+  font-weight: var(--fm-type-label-badge-weight);
+  font-size: var(--fm-type-body-s-size);
+  line-height: var(--fm-type-body-s-line);
+  color: var(--fm-status-success);
+}
+.news-score.is-large, .news-score.is-article {
+  padding: var(--fm-space-3);
+  border-radius: var(--fm-radius-m);
+  background-color: var(--fm-bg-canvas);
+}
+.news-score.is-large .news-score-club, .news-score.is-article .news-score-club {
+  font-weight: var(--fm-type-label-badge-weight);
+  font-size: var(--fm-type-body-m-size);
+  line-height: var(--fm-type-body-m-line);
+}
+.news-score.is-large .news-score-chip, .news-score.is-article .news-score-chip {
+  font-size: var(--fm-type-body-l-size);
+  line-height: var(--fm-type-body-l-line);
+  padding: var(--fm-space-1) var(--fm-space-3);
+}
+.news-score.is-article { justify-content: center; }
+
+.news-excerpt, .news-body {
+  flex: 1 1 auto;
+  white-space: normal;
+  font-size: var(--fm-type-body-s-size);
+  line-height: var(--fm-type-body-s-line);
+  color: var(--fm-fg-muted);
+}
+.news-card.is-featured .news-excerpt, .news-body {
+  font-size: var(--fm-type-body-m-size);
+  line-height: var(--fm-type-body-m-line);
+  color: var(--fm-fg-default);
+}
+
+.news-card-foot {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--fm-space-3);
+  padding-top: var(--fm-space-2);
+  border-top: var(--fm-border-width-hairline) var(--fm-border-divider);
+}
+.news-card-foot .news-date { flex: 0 0 auto; white-space: nowrap; margin-left: var(--fm-space-3); }
+.news-outlet {
+  font-size: var(--fm-type-body-s-size);
+  line-height: var(--fm-type-body-s-line);
+  letter-spacing: var(--fm-type-label-badge-tracking);
+  text-transform: var(--fm-type-label-badge-case);
+  color: var(--fm-fg-muted);
+}
+.news-tags { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; }
+.news-tag {
+  margin-left: var(--fm-space-2);
+  padding: 0 var(--fm-space-2);
+  border-radius: var(--fm-radius-s);
+  background-color: var(--fm-row-bg-hover);
+  font-size: var(--fm-type-body-s-size);
+  line-height: var(--fm-type-body-s-line);
+  color: var(--fm-fg-emphasis);
+}
+
+/* An article read on its own, in place of the feed */
+.news-article-bar { display: flex; flex-direction: row; margin-bottom: var(--fm-space-3); }
+.news-back-label { margin-left: var(--fm-space-2); }
+.news-reader {
+  display: block;
+  max-width: 1200dp;
+  box-sizing: border-box;
+  padding: var(--fm-space-6);
+  background-color: var(--fm-card-bg);
+  border: var(--fm-card-border-width) var(--fm-card-border);
+  border-radius: var(--fm-card-radius);
+}
+.news-reader .news-body { margin: var(--fm-space-3) 0; }
 /* The components of spec 12 §12.7.7 in every state of §12.7.6 (UI-0 Stage 4). Every colour, length and type size is a
    token of tokens.rcss (var(--fm-…), generated from data/ui/tokens.json; REQ-UI-080, REQ-UI-081) and every fade a
    class of motion.rcss (.fm-motion-row on rows, .fm-motion-control on the small controls): RmlUi 6.3 starts no

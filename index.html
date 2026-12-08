@@ -39,6 +39,7 @@
     #overlay.needs-gpu #needs-gpu { display: flex; }
     #footer { position: absolute; bottom: 16px; font-size: 14px; }
     #footer a { color: #52c26a; }
+    #text-entry { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; margin: 0; font-size: 16px; background: transparent; color: transparent; caret-color: transparent; pointer-events: none; -webkit-user-select: text; user-select: text; }
     #log { position: fixed; top: 0; left: 0; z-index: 10; max-width: 80vw; max-height: 96vh; overflow: hidden; margin: 0; padding: 4px 6px; padding-left: max(6px, env(safe-area-inset-left)); font: 9px/1.2 ui-monospace, Menlo, monospace; color: #fff; background: rgba(0, 0, 0, .62); pointer-events: none; white-space: pre-wrap; word-break: break-all; }
   </style>
 </head>
@@ -404,6 +405,65 @@
     document.addEventListener('gesturestart', (e) => e.preventDefault());
     document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
+    // The phone's keyboard for the pages' text fields (M15 TC3, spec 16 §16.5, REQ-UI-124). The canvas has no text
+    // field of its own, so on a touchscreen a hidden input takes the typing: iOS shows its keyboard only for an input
+    // focused inside the tap's own handler, so the game hands over its text fields' rectangles (Module.fm2TextFields,
+    // "x,y,w,h;" in the canvas's CSS px) and a tap on one focuses the input at once; the game's focus on a field (and
+    // its blur) open and close it too (Module.fm2Keyboard). What is typed goes to Module.fm2TextQueue (a Backspace as
+    // "\b") for the game to take each frame; the input keeps one placeholder character, so a Backspace on an empty
+    // field still arrives. Its key events stop at the input, so SDL does not see the same letter twice.
+    const textEntry = { module: null, queue: [] };
+    if (touchFirst) {
+      const input = document.createElement('input');
+      Object.assign(input, { type: 'text', autocomplete: 'off', spellcheck: false });
+      input.setAttribute('autocapitalize', 'words');
+      input.setAttribute('autocorrect', 'off');
+      input.setAttribute('aria-hidden', 'true');
+      input.id = 'text-entry';
+      document.body.appendChild(input);
+      const placeholder = ' ';
+      const reset = () => { input.value = placeholder; input.setSelectionRange(1, 1); };
+      const take = () => {
+        const v = input.value;
+        if (v.length < placeholder.length) textEntry.queue.push('\b');
+        else if (v.length > placeholder.length) textEntry.queue.push(v.startsWith(placeholder) ? v.slice(placeholder.length) : v);
+        reset();
+      };
+      input.addEventListener('input', (e) => { if (!e.isComposing) take(); });
+      input.addEventListener('compositionend', take);
+      for (const type of ['keydown', 'keypress', 'keyup']) {
+        input.addEventListener(type, (e) => {
+          if (e.key === 'Enter' && type === 'keydown') { input.blur(); canvas.focus(); }
+          if (e.key.length === 1 || ['Backspace', 'Unidentified', 'Process'].includes(e.key)) e.stopPropagation();
+        });
+      }
+      const fieldAt = (x, y) => {
+        const box = canvas.getBoundingClientRect();
+        for (const r of String(textEntry.module?.fm2TextFields || '').split(';')) {
+          const [fx, fy, fw, fh] = r.split(',').map(Number);
+          if (fh > 0 && x >= box.left + fx && x <= box.left + fx + fw && y >= box.top + fy && y <= box.top + fy + fh) {
+            return { left: box.left + fx, top: box.top + fy, width: fw, height: fh };
+          }
+        }
+        return null;
+      };
+      const open = (at) => {
+        if (at) Object.assign(input.style, { left: `${at.left}px`, top: `${at.top}px`, width: `${at.width}px`, height: `${at.height}px` });
+        if (document.activeElement !== input) { reset(); input.focus({ preventScroll: true }); }
+      };
+      canvas.addEventListener('touchend', (e) => {
+        const t = e.changedTouches[0];
+        const at = t && fieldAt(t.clientX, t.clientY);
+        if (!at) return;
+        e.preventDefault(); // no compatibility mousedown after it: that would focus the canvas and close the keyboard
+        open(at);
+      });
+      textEntry.keyboard = (on) => {
+        if (on) open(null);
+        else if (document.activeElement === input) { input.blur(); canvas.focus(); }
+      };
+    }
+
     // An error shows in the overlay; after the start the overlay comes back over the game, so a failure in play is
     // seen, not a frozen frame (M15 RB). Chrome's benign ResizeObserver notice is not one.
     function fail(message) {
@@ -580,7 +640,10 @@
           onAbort: (what) => fail(`The game stopped: ${what}`),
           fm2PackSizes: packSizes,
           fm2Diag: {}, // the game's live values for ?log=1 (main.cpp diag_set)
+          fm2TextQueue: textEntry.queue, // the hidden input's typing (M15 TC3, ui::SokolHost::web_text)
+          fm2Keyboard: textEntry.keyboard,
         };
+        textEntry.module = module;
         if (logOn) {
           const states = ['title', 'menu', 'loading', 'match', 'paused', 'phase', 'over', 'replay'];
           setInterval(() => {

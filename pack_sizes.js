@@ -10,6 +10,6 @@ export default {
   'bundle_ground_kestrelford.pack': 5137649,
   'bundle_ground_nettlebrook.pack': 957914,
   'bundle_ground_saltings.pack': 3038300,
-  'bundle_match.pack': 30132544,
+  'bundle_match.pack': 30211335,
   'bundle_menu.pack': 2440026,
 };
