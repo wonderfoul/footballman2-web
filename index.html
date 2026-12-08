@@ -87,7 +87,7 @@
       logLines.push(line);
       const error = /^error: /.test(text) || (kind === 'E ' && !/^(debug|info|warning): /.test(text));
       if ((error && firstProblems.filter((l) => !/ gpu: (the page's adapter|WebGPU features|WebGPU with)/.test(l)).length < 8)
-          || /^gpu: (the page's adapter|WebGPU features|WebGPU with)/.test(text)) {
+          || /^(gpu: (the page's adapter|WebGPU features|WebGPU with)|probe: )/.test(text)) {
         firstProblems.push(line);
       }
       while (logLines.length > 30) logLines.shift();
@@ -169,6 +169,183 @@
         document.addEventListener(type, wakeAudio, true);
       }
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wakeAudio(); });
+    }
+
+    // ?probe=1 and ?skip=a,b (M15 RB, the iPhone's WebGPU failure; spec 16 §16.5): a developer's check on the
+    // browser's WebGPU objects, so a phone without a web inspector names what its WebGPU rejects. WebKit reports only
+    // "encoder state is not valid" for a frame whose encoding failed, so with ?probe=1 every render pass is recorded
+    // and, once it ends, replayed into a scratch encoder under an error scope; the first pass that fails is replayed
+    // again, a prefix at a time up to each draw, and the first failing call is logged with its pass, the pipeline
+    // bound and its arguments (`probe: ...`, pinned in ?log=1). The shader modules' compilation messages and the
+    // creation errors of pipelines, bind groups and layouts, textures, views, samplers and buffers are logged too, and
+    // the frame encoder's own first error. ?probe=selftest adds a deliberate bad scissor after the crowd's pipeline,
+    // the check of the check. ?skip=a,b leaves out every render pass and every pipeline's draws whose label holds one
+    // of the words (e.g. crowd, stands, shadow, led, contact, bloom), to bisect by hand.
+    const probeMode = new URLSearchParams(location.search).get('probe');
+    const skipWords = (new URLSearchParams(location.search).get('skip') || '').split(',').map((w) => w.trim()).filter(Boolean);
+    if ((probeMode || skipWords.length) && window.GPUDevice && window.GPUCommandEncoder && window.GPURenderPassEncoder) {
+      const probe = !!probeMode;
+      const selftest = probeMode === 'selftest';
+      let reports = 0;
+      let diagnosed = false; // a failing pass found (or being bisected): recording stops
+      let recorded = 0; // passes recorded; the probe gives up after kProbePasses
+      const kProbePasses = 1e9; // in effect, until a pass fails
+      let frameErrors = 0;
+      const report = (text) => {
+        if (reports++ < 40) console.info(`info: probe: ${text}`);
+      };
+      const skipped = (label) => !!label && skipWords.some((w) => label.includes(w));
+      const name = (o) => (o && typeof o === 'object'
+        ? `${o.label ? `"${o.label}"` : o.constructor.name}${o.__fmInfo ? ` (${o.__fmInfo})` : ''}` : String(o));
+      const show = (args) => args.map((a) => (ArrayBuffer.isView(a) || Array.isArray(a) ? `[${Array.from(a).join(',')}]` : name(a))).join(', ');
+      if (skipWords.length) console.info(`info: probe: skipping the passes and pipelines labelled ${skipWords.join(', ')}`);
+      // Creation errors, under a validation scope of their own.
+      const scoped = (proto, method, what) => {
+        const original = proto[method];
+        if (!original) return;
+        proto[method] = function (...args) {
+          const device = this instanceof GPUDevice ? this : this.__fmDevice;
+          if (!probe || !device) {
+            const made = original.apply(this, args);
+            if (made && device) made.__fmDevice = device;
+            return made;
+          }
+          device.pushErrorScope('validation');
+          const made = original.apply(this, args);
+          if (made && typeof made === 'object') made.__fmDevice = device;
+          const label = (args[0] && args[0].label) || (made && made.label) || '';
+          device.popErrorScope().then((e) => { if (e) report(`${what} "${label}": ${e.message}`); }, () => {});
+          return made;
+        };
+      };
+      for (const m of ['createRenderPipeline', 'createBindGroup', 'createBindGroupLayout', 'createPipelineLayout',
+                       'createTexture', 'createSampler', 'createBuffer']) {
+        scoped(GPUDevice.prototype, m, m.replace('create', ''));
+      }
+      scoped(GPUTexture.prototype, 'createView', 'TextureView');
+      const createView = GPUTexture.prototype.createView;
+      GPUTexture.prototype.createView = function (...args) { // a view names its texture's format, size and samples
+        const view = createView.apply(this, args);
+        if (probe && view) {
+          const d = args[0] || {};
+          view.__fmInfo = `${d.format || this.format} ${this.width}x${this.height}x${this.depthOrArrayLayers}`
+            + ` s${this.sampleCount} mips ${this.mipLevelCount}${d.aspect && d.aspect !== 'all' ? ' ' + d.aspect : ''}`
+            + `${d.dimension ? ' ' + d.dimension : ''}${d.baseMipLevel ? ' mip ' + d.baseMipLevel : ''}`;
+        }
+        return view;
+      };
+      const createShaderModule = GPUDevice.prototype.createShaderModule;
+      GPUDevice.prototype.createShaderModule = function (desc) {
+        const module = createShaderModule.call(this, desc);
+        if (probe && module.getCompilationInfo) {
+          module.getCompilationInfo().then((info) => {
+            for (const m of info.messages) {
+              if (m.type !== 'info') report(`shader "${desc.label || ''}": ${m.type} at ${m.lineNum}:${m.linePos}: ${m.message}`);
+            }
+          }, () => {});
+        }
+        return module;
+      };
+      const createCommandEncoder = GPUDevice.prototype.createCommandEncoder;
+      GPUDevice.prototype.createCommandEncoder = function (...args) {
+        const encoder = createCommandEncoder.apply(this, args);
+        encoder.__fmDevice = this;
+        return encoder;
+      };
+      const finish = GPUCommandEncoder.prototype.finish;
+      GPUCommandEncoder.prototype.finish = function (...args) {
+        const device = this.__fmDevice;
+        if (!probe || !device || this.__fmScratch || frameErrors >= 1) return finish.apply(this, args);
+        device.pushErrorScope('validation');
+        const buffer = finish.apply(this, args);
+        device.popErrorScope().then((e) => { if (e && frameErrors++ < 1) report(`the frame's encoder: ${e.message}`); }, () => {});
+        return buffer;
+      };
+      const beginRenderPass = GPUCommandEncoder.prototype.beginRenderPass;
+      const passEnd = GPURenderPassEncoder.prototype.end;
+      GPUCommandEncoder.prototype.beginRenderPass = function (desc) {
+        const device = this.__fmDevice;
+        if (device && skipped(desc.label)) { // into an encoder that is never finished
+          const scratch = createCommandEncoder.call(device);
+          scratch.__fmScratch = true;
+          return beginRenderPass.call(scratch, desc);
+        }
+        const pass = beginRenderPass.call(this, desc);
+        if (probe && !diagnosed && device && !this.__fmScratch && recorded++ < kProbePasses) pass.__fmRecord = { device, desc, calls: [] };
+        return pass;
+      };
+      // Replays `calls` (the first `count`) of a recorded pass into a scratch encoder under a validation scope.
+      const replay = (record, count) => {
+        const { device, desc, calls } = record;
+        device.pushErrorScope('validation');
+        const scratch = createCommandEncoder.call(device);
+        scratch.__fmScratch = true;
+        const pass = beginRenderPass.call(scratch, desc);
+        for (let i = 0; i < count; ++i) calls[i].fn.apply(pass, calls[i].args);
+        passEnd.call(pass);
+        finish.call(scratch);
+        return device.popErrorScope();
+      };
+      const diagnose = async (record) => {
+        const whole = await replay(record, record.calls.length);
+        if (!whole || diagnosed) return;
+        diagnosed = true;
+        recorded = kProbePasses;
+        const label = record.desc.label || '(no label)';
+        const attachments = (record.desc.colorAttachments || []).map((a) => a && a.view ? `${name(a.view)}${a.resolveTarget ? ' -> ' + name(a.resolveTarget) : ''} ${a.loadOp}/${a.storeOp}` : 'none');
+        const ds = record.desc.depthStencilAttachment;
+        report(`pass "${label}" fails (${record.calls.length} calls; colour ${attachments.join('; ') || 'none'}; depth ${ds ? `${name(ds.view)} ${ds.depthLoadOp}/${ds.depthStoreOp} stencil ${ds.stencilLoadOp}/${ds.stencilStoreOp}` : 'none'}): ${whole.message}`);
+        const cuts = [0];
+        record.calls.forEach((c, i) => { if (/^draw/.test(c.method)) cuts.push(i + 1); });
+        cuts.push(record.calls.length);
+        const results = await Promise.all(cuts.map((n) => replay(record, n)));
+        const first = results.findIndex((e) => !!e);
+        if (first < 0) { report(`pass "${label}": no prefix fails on its own`); return; }
+        if (first === 0) { report(`pass "${label}" fails at its start (the pass's descriptor): ${results[0].message}`); return; }
+        const draw = cuts[first];
+        const start = cuts[first - 1];
+        // the first failing call itself, a prefix at a time within the draw that fails
+        const singles = await Promise.all(Array.from({ length: draw - start }, (_, i) => replay(record, start + i + 1)));
+        const end = start + Math.max(0, singles.findIndex((e) => !!e)) + 1;
+        let pipeline = '(none)';
+        for (let i = 0; i < end; ++i) if (record.calls[i].method === 'setPipeline') pipeline = name(record.calls[i].args[0]);
+        const calls = record.calls.slice(start, end).map((c, i) => `#${start + i} ${c.method}(${c.text})`);
+        const bad = record.calls[end - 1];
+        report(`pass "${label}" first fails at call #${end - 1} ${bad.method}(${bad.text}), pipeline ${pipeline}: ${results[first].message}`);
+        report(`those calls: ${calls.join(' ').slice(0, 900)}`);
+      };
+      for (const method of ['setPipeline', 'setBindGroup', 'setVertexBuffer', 'setIndexBuffer', 'setViewport',
+                            'setScissorRect', 'setBlendConstant', 'setStencilReference', 'draw', 'drawIndexed',
+                            'drawIndirect', 'drawIndexedIndirect', 'executeBundles', 'pushDebugGroup',
+                            'popDebugGroup', 'insertDebugMarker']) {
+        const fn = GPURenderPassEncoder.prototype[method];
+        if (!fn) continue;
+        GPURenderPassEncoder.prototype[method] = function (...args) {
+          if (method === 'setPipeline') this.__fmSkipDraws = skipped(args[0] && args[0].label);
+          if (this.__fmSkipDraws && /^draw/.test(method)) return undefined;
+          const record = this.__fmRecord;
+          if (record) {
+            // emdawnwebgpu hands setBindGroup the whole heap with a start and a length: keep only the offsets
+            const copy = method === 'setBindGroup' && ArrayBuffer.isView(args[2])
+              ? [args[0], args[1], Array.from(args[2].subarray(args[3] ?? 0, (args[3] ?? 0) + (args[4] ?? args[2].length)))]
+              : args.map((a) => (ArrayBuffer.isView(a) ? Array.from(a.subarray(0, 64)) : a));
+            record.calls.push({ fn, method, args: copy, text: show(copy) });
+          }
+          const result = fn.apply(this, args);
+          if (selftest && method === 'setPipeline' && args[0] && /crowd/.test(args[0].label || '')) {
+            this.setScissorRect(0, 0, 100000, 100000); // the self-test's deliberate error
+          }
+          return result;
+        };
+      }
+      GPURenderPassEncoder.prototype.end = function (...args) {
+        const result = passEnd.apply(this, args);
+        const record = this.__fmRecord;
+        this.__fmRecord = null;
+        if (record && !diagnosed) diagnose(record).catch((err) => report(`the probe failed: ${err}`));
+        return result;
+      };
+      if (probe) console.info(`info: probe: on${selftest ? ' (self-test: a bad scissor after the crowd pipeline)' : ''}`);
     }
 
     const canvas = document.getElementById('canvas');
