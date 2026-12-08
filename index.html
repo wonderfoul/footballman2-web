@@ -39,7 +39,7 @@
     #overlay.needs-gpu #needs-gpu { display: flex; }
     #footer { position: absolute; bottom: 16px; font-size: 14px; }
     #footer a { color: #52c26a; }
-    #log { position: fixed; top: 0; left: 0; z-index: 10; max-width: 72vw; max-height: 62vh; overflow: hidden; margin: 0; padding: 4px 6px; padding-left: max(6px, env(safe-area-inset-left)); font: 9px/1.2 ui-monospace, Menlo, monospace; color: #fff; background: rgba(0, 0, 0, .62); pointer-events: none; white-space: pre-wrap; word-break: break-all; }
+    #log { position: fixed; top: 0; left: 0; z-index: 10; max-width: 80vw; max-height: 96vh; overflow: hidden; margin: 0; padding: 4px 6px; padding-left: max(6px, env(safe-area-inset-left)); font: 9px/1.2 ui-monospace, Menlo, monospace; color: #fff; background: rgba(0, 0, 0, .62); pointer-events: none; white-space: pre-wrap; word-break: break-all; }
   </style>
 </head>
 <body>
@@ -72,15 +72,24 @@
     const logOn = new URLSearchParams(location.search).get('log') === '1';
     const logBox = document.getElementById('log');
     const logLines = [];
+    const firstProblems = []; // the first 8 errors stay pinned (a later flood follows from them), and the GPU's lines
     const diag = { status: '' };
     function showLog() {
-      if (logOn) logBox.textContent = `${diag.status}\n${logLines.slice().reverse().join('\n')}`; // newest first
+      if (!logOn) return;
+      const pinned = firstProblems.length ? `first problems:\n${firstProblems.join('\n')}\nlast lines:\n` : '';
+      logBox.textContent = `${diag.status}\n${pinned}${logLines.slice().reverse().join('\n')}`; // newest first
     }
     function logLine(kind, args) {
       if (!logOn) return;
       const t = (performance.now() / 1000).toFixed(1);
       const text = Array.from(args, (a) => (a instanceof Error ? a.message : String(a))).join(' ').replace(/^info: /, '');
-      logLines.push(`${t} ${/^(warning|error): /.test(text) ? '' : kind}${text}`.slice(0, 300));
+      const line = `${t} ${/^(warning|error): /.test(text) ? '' : kind}${text}`.slice(0, 600);
+      logLines.push(line);
+      const error = /^error: /.test(text) || (kind === 'E ' && !/^(debug|info|warning): /.test(text));
+      if ((error && firstProblems.filter((l) => !/ gpu: (the page's adapter|WebGPU features|WebGPU with)/.test(l)).length < 8)
+          || /^gpu: (the page's adapter|WebGPU features|WebGPU with)/.test(text)) {
+        firstProblems.push(line);
+      }
       while (logLines.length > 30) logLines.shift();
       showLog();
     }
@@ -226,6 +235,14 @@
       adapter = navigator.gpu ? await navigator.gpu.requestAdapter() : null;
     } catch (err) {
       console.warn(`requestAdapter failed: ${err}`);
+    }
+    if (adapter) { // what the browser's WebGPU offers (M15 RB: a phone's differs from a desktop's)
+      const l = adapter.limits;
+      console.info(`info: gpu: the page's adapter: features ${[...adapter.features].sort().join(', ') || 'none'}; `
+        + `texture 2D ${l.maxTextureDimension2D}, sampled textures a stage ${l.maxSampledTexturesPerShaderStage}, `
+        + `samplers a stage ${l.maxSamplersPerShaderStage}, bind groups ${l.maxBindGroups}, colour bytes a sample `
+        + `${l.maxColorAttachmentBytesPerSample}, inter-stage variables ${l.maxInterStageShaderVariables}, `
+        + `uniform block ${l.maxUniformBufferBindingSize} B, buffer ${l.maxBufferSize} B`);
     }
     if (!adapter) {
       needsWebGpu();

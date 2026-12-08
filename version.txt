@@ -1,4 +1,4 @@
-commit de21ae0c4690cf79de2ff43350899c648bf3cfb2
+commit f3158c96e19a86c3658a6adfd10427748b8fa6eb
 branch m15-reference-body-removal
-built 2026-12-08T00:11:43Z
-deployed 2026-12-08T00:23:51Z
+built 2026-12-08T00:46:18Z
+deployed 2026-12-08T00:57:52Z
