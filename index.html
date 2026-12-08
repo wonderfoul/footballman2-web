@@ -12,7 +12,11 @@
        asks for fullscreen and a landscape lock where the browser allows; the browser's own touch gestures (scroll,
        pinch and double-tap zoom, the long-press callout) are stopped over the page, so every finger reaches the game
        (SDL's pointer events: the finger events of spec 08 §8.1); #safe-area hands the game env(safe-area-inset-*);
-       a phone held upright after the start is asked to turn sideways. -->
+       a phone held upright after the start is asked to turn sideways.
+       M15 RB (the iPhone fixes, spec 16 §16.5): the start button's tap unlocks the sound (iOS Safari starts an
+       AudioContext only inside a gesture), the late packs' sizes come from pack_sizes.js for the loading bar, an error
+       after the start shows over the game, and ?log=1 shows the console's last lines and the game's live state in a
+       corner (the diagnostic for a phone, read off a screenshot). -->
   <style>
     :root { color-scheme: dark; }
     html, body { margin: 0; height: 100%; background: #0b1a0e; overflow: hidden; font: 16px system-ui, sans-serif; color: #e8efe9; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
@@ -35,10 +39,12 @@
     #overlay.needs-gpu #needs-gpu { display: flex; }
     #footer { position: absolute; bottom: 16px; font-size: 14px; }
     #footer a { color: #52c26a; }
+    #log { position: fixed; top: 0; left: 0; z-index: 10; max-width: 72vw; max-height: 62vh; overflow: hidden; margin: 0; padding: 4px 6px; padding-left: max(6px, env(safe-area-inset-left)); font: 9px/1.2 ui-monospace, Menlo, monospace; color: #fff; background: rgba(0, 0, 0, .62); pointer-events: none; white-space: pre-wrap; word-break: break-all; }
   </style>
 </head>
 <body>
   <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+  <pre id="log" hidden></pre>
   <div id="safe-area" aria-hidden="true"></div>
   <div id="rotate" role="status">Turn your phone sideways to play.</div>
   <div id="overlay">
@@ -60,6 +66,102 @@
     <div id="footer"><a href="credits.html">Credits and licences</a></div>
   </div>
   <script type="module">
+    // ?log=1 (M15 RB): the last 30 console lines and errors, and a status line of the game's live state (frames
+    // iterated and presented, the front end's state, the pack's bytes, the fingers seen, the touch rule's state, the
+    // sound's AudioContexts), in a corner over everything, so a phone's screenshot says what happened.
+    const logOn = new URLSearchParams(location.search).get('log') === '1';
+    const logBox = document.getElementById('log');
+    const logLines = [];
+    const diag = { status: '' };
+    function showLog() {
+      if (logOn) logBox.textContent = `${diag.status}\n${logLines.slice().reverse().join('\n')}`; // newest first
+    }
+    function logLine(kind, args) {
+      if (!logOn) return;
+      const t = (performance.now() / 1000).toFixed(1);
+      const text = Array.from(args, (a) => (a instanceof Error ? a.message : String(a))).join(' ').replace(/^info: /, '');
+      logLines.push(`${t} ${/^(warning|error): /.test(text) ? '' : kind}${text}`.slice(0, 300));
+      while (logLines.length > 30) logLines.shift();
+      showLog();
+    }
+    if (logOn) {
+      logBox.hidden = false;
+      // The game's own lines come through printErr (console.warn) with their level first ("info: ", "error: ").
+      for (const [name, kind] of [['log', ''], ['info', ''], ['warn', 'W '], ['error', 'E ']]) {
+        const original = console[name].bind(console);
+        console[name] = (...args) => { logLine(kind, args); original(...args); };
+      }
+      window.addEventListener('error', (e) => logLine('E ', [`${e.message} (${e.filename}:${e.lineno})`]));
+      window.addEventListener('unhandledrejection', (e) => logLine('E ', [`unhandled: ${e.reason}`]));
+      document.addEventListener('visibilitychange', () => logLine('', [`page ${document.visibilityState}`]));
+      logLine('', [`${navigator.userAgent}`]);
+      logLine('', [`dpr ${devicePixelRatio}, coarse ${matchMedia('(pointer: coarse)').matches}, touch points ${navigator.maxTouchPoints}, gpu ${!!navigator.gpu}`]);
+    }
+
+    // The sound (M15 RB): iOS Safari lets an AudioContext start only inside a gesture's handler. Every AudioContext
+    // the page makes is kept, and every gesture (touchend, pointerup, click, a key) and the page's return to the front
+    // resume the ones not running, with a one-sample silent buffer (WebKit's unlock); the start button's tap makes a
+    // context at the device's own rate in its handler, unlocked, and the game's first device is handed that one
+    // (miniaudio's ma_device_init asks with an options object, `{}` or a sample rate; its rate probes ask with none).
+    const NativeAudioContext = window.AudioContext || window.webkitAudioContext;
+    const audioContexts = [];
+    window.fm2AudioStates = () => audioContexts.map((c) => `${c.state}@${c.sampleRate}`); // the page's sound, for the web checks
+    let unlockedContext = null;
+    let TrackedAudioContext = null;
+    function silentPing(context) {
+      try {
+        const source = context.createBufferSource();
+        source.buffer = context.createBuffer(1, 1, context.sampleRate);
+        source.connect(context.destination);
+        source.start(0);
+      } catch (err) {
+        console.warn(`warning: audio: the silent unlock failed: ${err}`);
+      }
+    }
+    function wakeAudio() {
+      for (const context of audioContexts) {
+        if (context.state !== 'running' && context.state !== 'closed') {
+          context.resume().catch((err) => console.warn(`warning: audio: resume refused: ${err}`));
+          silentPing(context);
+        }
+      }
+    }
+    function unlockAudio() {
+      if (!TrackedAudioContext || unlockedContext) return;
+      try {
+        unlockedContext = new TrackedAudioContext();
+        silentPing(unlockedContext);
+        unlockedContext.resume().catch((err) => console.warn(`warning: audio: resume refused: ${err}`));
+      } catch (err) {
+        console.warn(`warning: audio: no AudioContext at the start: ${err}`);
+      }
+    }
+    if (NativeAudioContext) {
+      TrackedAudioContext = class extends NativeAudioContext {
+        constructor(options) {
+          super(options);
+          audioContexts.push(this);
+        }
+      };
+      const GameAudioContext = function (options) {
+        if (unlockedContext && options && (options.sampleRate ?? unlockedContext.sampleRate) === unlockedContext.sampleRate) {
+          const context = unlockedContext;
+          unlockedContext = null; // handed over once
+          console.info(`info: audio: the start tap's context (${context.state}) goes to the game`);
+          return context;
+        }
+        console.info(`info: audio: the game asks for an AudioContext ${JSON.stringify(options ?? {})}`);
+        return new TrackedAudioContext(options);
+      };
+      GameAudioContext.prototype = NativeAudioContext.prototype;
+      window.AudioContext = GameAudioContext;
+      if (window.webkitAudioContext) window.webkitAudioContext = GameAudioContext;
+      for (const type of ['touchend', 'pointerup', 'click', 'keydown']) {
+        document.addEventListener(type, wakeAudio, true);
+      }
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wakeAudio(); });
+    }
+
     const canvas = document.getElementById('canvas');
     const overlay = document.getElementById('overlay');
     const status = document.getElementById('status');
@@ -73,10 +175,14 @@
     document.addEventListener('gesturestart', (e) => e.preventDefault());
     document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
+    // An error shows in the overlay; after the start the overlay comes back over the game, so a failure in play is
+    // seen, not a frozen frame (M15 RB). Chrome's benign ResizeObserver notice is not one.
     function fail(message) {
+      if (/ResizeObserver loop/.test(String(message))) return;
       errorBox.textContent = String(message);
       errorBox.style.display = 'block';
-      status.textContent = 'Failed to start';
+      status.textContent = document.body.classList.contains('started') ? 'The game stopped' : 'Failed to start';
+      overlay.classList.remove('hidden');
       console.error(message);
     }
     window.addEventListener('error', (e) => fail(e.message));
@@ -125,6 +231,9 @@
       needsWebGpu();
     } else try {
       const { default: createFootballman } = await import('./footballman2.js');
+      // The late packs' sizes as the build wrote them (pack_sizes.js; M15 RB): the loading bar's denominator, since a
+      // host serving the packs compressed gives the browser no usable total. Without the file the game guesses.
+      const packSizes = await import('./pack_sizes.js').then((m) => m.default, () => ({}));
       status.textContent = 'Ready';
       progress.style.width = '100%';
       start.style.display = 'inline-block';
@@ -224,19 +333,38 @@
         for (const v of query.getAll('settings_set')) args.push('--settings-set', v);
         if (query.has('settings_get')) args.push('--settings-get', query.get('settings_get'));
         // ?size=WxH is the shell's (sizeCanvas above): the game reads the drawable size from the canvas.
-        await createFootballman({
+        const module = {
           canvas,
           arguments: args,
           locateFile: (path) => path,
           setStatus: (text) => { status.textContent = text; },
           print: (text) => console.log(text),
           printErr: (text) => console.warn(text),
-        });
+          onAbort: (what) => fail(`The game stopped: ${what}`),
+          fm2PackSizes: packSizes,
+          fm2Diag: {}, // the game's live values for ?log=1 (main.cpp diag_set)
+        };
+        if (logOn) {
+          const states = ['title', 'menu', 'loading', 'match', 'paused', 'phase', 'over', 'replay'];
+          setInterval(() => {
+            const d = module.fm2Diag || {};
+            const mb = (n) => (n === undefined ? '?' : (n / 1048576).toFixed(1));
+            diag.status = `frames ${d.iterated ?? 0} drawn ${d.presented ?? 0} undrawn ${d.undrawn ?? 0}`
+              + ` | ${states[d.front_end] ?? d.front_end ?? '-'} match ${d.match ?? 0} page ${d.page ?? 0}`
+              + ` | pack ${mb(d.pack_received)}/${mb(d.pack_expected)} MB (browser total ${mb(d.pack_total)})`
+              + ` | fingers ${d.fingers ?? 0} touch-last ${d.touched_last ?? '-'} sticks ${d.touch_shown ?? 0}`
+              + ` | sound ${audioContexts.map((c) => c.state).join(',') || 'none'}`
+              + ` | ${innerWidth}x${innerHeight} ${document.title}`;
+            showLog();
+          }, 500);
+        }
+        await createFootballman(module);
         overlay.classList.add('hidden');
         document.body.classList.add('started');
         canvas.focus();
       };
-      start.addEventListener('click', boot, { once: true });
+      start.addEventListener('touchend', unlockAudio, { once: true }); // iOS unlocks on touchend (M15 RB)
+      start.addEventListener('click', () => { unlockAudio(); boot(); }, { once: true });
       // The press-to-start click is the gesture that allows audio (REQ-AUD-020); `?autostart=1` skips the gate for
       // automated smoke tests and runs muted.
       if (new URLSearchParams(location.search).get('autostart') === '1') {
