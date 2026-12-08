@@ -180,7 +180,9 @@
     // creation errors of pipelines, bind groups and layouts, textures, views, samplers and buffers are logged too, and
     // the frame encoder's own first error. ?probe=selftest adds a deliberate bad scissor after the crowd's pipeline,
     // the check of the check. ?skip=a,b leaves out every render pass and every pipeline's draws whose label holds one
-    // of the words (e.g. crowd, stands, shadow, led, contact, bloom), to bisect by hand.
+    // of the words (e.g. crowd, stands, shadow, led, contact, bloom), to bisect by hand. The probe also checks every
+    // draw has each bind group of its pipeline's layout set, which Safari 27.2 enforces and Chrome does not (a group
+    // left unset was the iPhone's "encoder state is not valid", M15 RB); window.fm2Probe counts what it found.
     const probeMode = new URLSearchParams(location.search).get('probe');
     const skipWords = (new URLSearchParams(location.search).get('skip') || '').split(',').map((w) => w.trim()).filter(Boolean);
     if ((probeMode || skipWords.length) && window.GPUDevice && window.GPUCommandEncoder && window.GPURenderPassEncoder) {
@@ -191,6 +193,9 @@
       let recorded = 0; // passes recorded; the probe gives up after kProbePasses
       const kProbePasses = 1e9; // in effect, until a pass fails
       let frameErrors = 0;
+      const counts = { passErrors: 0, frameErrors: 0, unsetDraws: 0, draws: 0 };
+      window.fm2Probe = counts;
+      const unsetSeen = new Set();
       const report = (text) => {
         if (reports++ < 40) console.info(`info: probe: ${text}`);
       };
@@ -223,6 +228,19 @@
         scoped(GPUDevice.prototype, m, m.replace('create', ''));
       }
       scoped(GPUTexture.prototype, 'createView', 'TextureView');
+      // A pipeline knows how many bind groups its layout has (an 'auto' layout: unknown, not checked).
+      const createPipelineLayout = GPUDevice.prototype.createPipelineLayout;
+      GPUDevice.prototype.createPipelineLayout = function (desc) {
+        const layout = createPipelineLayout.call(this, desc);
+        if (layout) layout.__fmGroups = (desc.bindGroupLayouts || []).length;
+        return layout;
+      };
+      const createRenderPipeline = GPUDevice.prototype.createRenderPipeline;
+      GPUDevice.prototype.createRenderPipeline = function (desc) {
+        const pipeline = createRenderPipeline.call(this, desc);
+        if (pipeline && desc.layout && desc.layout.__fmGroups !== undefined) pipeline.__fmGroups = desc.layout.__fmGroups;
+        return pipeline;
+      };
       const createView = GPUTexture.prototype.createView;
       GPUTexture.prototype.createView = function (...args) { // a view names its texture's format, size and samples
         const view = createView.apply(this, args);
@@ -258,7 +276,10 @@
         if (!probe || !device || this.__fmScratch || frameErrors >= 1) return finish.apply(this, args);
         device.pushErrorScope('validation');
         const buffer = finish.apply(this, args);
-        device.popErrorScope().then((e) => { if (e && frameErrors++ < 1) report(`the frame's encoder: ${e.message}`); }, () => {});
+        device.popErrorScope().then((e) => {
+          if (e) counts.frameErrors++;
+          if (e && frameErrors++ < 1) report(`the frame's encoder: ${e.message}`);
+        }, () => {});
         return buffer;
       };
       const beginRenderPass = GPUCommandEncoder.prototype.beginRenderPass;
@@ -271,6 +292,8 @@
           return beginRenderPass.call(scratch, desc);
         }
         const pass = beginRenderPass.call(this, desc);
+        pass.__fmGroupsSet = [];
+        pass.__fmLabel = desc.label || '(no label)';
         if (probe && !diagnosed && device && !this.__fmScratch && recorded++ < kProbePasses) pass.__fmRecord = { device, desc, calls: [] };
         return pass;
       };
@@ -288,6 +311,7 @@
       };
       const diagnose = async (record) => {
         const whole = await replay(record, record.calls.length);
+        if (whole) counts.passErrors++;
         if (!whole || diagnosed) return;
         diagnosed = true;
         recorded = kProbePasses;
@@ -323,6 +347,25 @@
         GPURenderPassEncoder.prototype[method] = function (...args) {
           if (method === 'setPipeline') this.__fmSkipDraws = skipped(args[0] && args[0].label);
           if (this.__fmSkipDraws && /^draw/.test(method)) return undefined;
+          if (probe && this.__fmGroupsSet) { // the bind groups a draw's pipeline layout needs, all set?
+            if (method === 'setPipeline') this.__fmPipeline = args[0];
+            if (method === 'setBindGroup') this.__fmGroupsSet[args[0]] = !!args[1];
+            if (/^draw/.test(method)) {
+              counts.draws++;
+              const pipeline = this.__fmPipeline;
+              const groups = (pipeline && pipeline.__fmGroups) || 0;
+              for (let i = 0; i < groups; ++i) {
+                if (this.__fmGroupsSet[i]) continue;
+                counts.unsetDraws++;
+                const key = `${this.__fmLabel}|${pipeline.label}|${i}`;
+                if (!unsetSeen.has(key) && unsetSeen.size < 10) {
+                  unsetSeen.add(key);
+                  report(`a draw with bind group ${i} unset (its layout has ${groups}): pass "${this.__fmLabel}", pipeline ${name(pipeline)}`);
+                }
+                break;
+              }
+            }
+          }
           const record = this.__fmRecord;
           if (record) {
             // emdawnwebgpu hands setBindGroup the whole heap with a start and a length: keep only the offsets
