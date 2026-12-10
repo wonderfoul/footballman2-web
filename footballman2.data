@@ -37960,6 +37960,9 @@ SOFTWARE.
     "control_keep_below": 0.1,
     "control_lead_ms": 250,
     "control_look_s": 0.2,
+    "contest_enabled": true,
+    "contest_margin_ms": 100,
+    "contest_passes": false,
     "cruise_velocity": 4.2,
     "directions": 16,
     "distance_to_velocity": 2.6,
@@ -37988,6 +37991,9 @@ SOFTWARE.
     "mark_curve": 0.7,
     "mark_distance_m": 7.0,
     "mark_pow": 1.2,
+    "meet_enabled": true,
+    "meet_from_ms": 1200,
+    "meet_pace": 0.55,
     "movement_rating_weight": 0.4,
     "opp_facing_m": 0.6,
     "opp_lookahead_s": 0.14,
@@ -38196,6 +38202,8 @@ SOFTWARE.
     "height_offset": 0.11,
     "help_distance_m": 50.0,
     "help_pow": 1.5,
+    "high_carry_offset_m": 6.0,
+    "high_carry_scale": 0.75,
     "high_distance_exp": 1.4,
     "high_height_base": 0.45,
     "high_height_per_range": 0.15,
@@ -38378,30 +38386,30 @@ SOFTWARE.
     "lofted_drop_m": [
       5.0,
       10.0,
-      15.0,
-      15.14,
-      20.83,
-      26.55,
-      32.24,
-      38.09,
-      43.8,
-      48.58,
-      50.49,
-      52.34
+      14.73,
+      19.85,
+      25.03,
+      30.44,
+      36.14,
+      41.91,
+      47.55,
+      53.16,
+      58.55,
+      61.7
     ],
     "lofted_s": [
-      0.48,
-      0.85,
-      1.11,
-      1.31,
-      1.46,
-      1.58,
+      0.42,
+      0.76,
+      1.05,
+      1.29,
+      1.49,
       1.67,
-      1.76,
-      1.83,
-      1.94,
-      2.27,
-      2.74
+      1.84,
+      1.99,
+      2.13,
+      2.26,
+      2.38,
+      2.61
     ],
     "opp_lookahead_s": 0.2,
     "read_close_factor": 0.0,
@@ -38574,9 +38582,9 @@ SOFTWARE.
 {
   "corner": {
     "aim_back_m": [
-      1.9,
-      6.1,
-      5.1,
+      -0.3,
+      3.1,
+      0.65,
       0.0
     ],
     "box_attacker": {
@@ -39072,6 +39080,10 @@ SOFTWARE.
     "bypass_m": 3.0,
     "closers": 3,
     "condition_floor": 0.25,
+    "contain_challenges": true,
+    "contain_enabled": true,
+    "contain_goal_m": 0.0,
+    "contain_reach_m": 4.5,
     "facing_deg": 180.0,
     "facing_enabled": true,
     "facing_reach_m": 10.0,
@@ -45555,7 +45567,7 @@ SOFTWARE.
   },
   "offside": {
     "own_half_line_m": 0.01,
-    "relax_m": 0.2
+    "relax_m": 0.5
   },
   "out_of_play": {
     "goal_kick_depth_fraction": 1.0,
@@ -46543,6 +46555,9 @@ SOFTWARE.
     "recent_touch_ballcontrol": 0.1,
     "recent_touch_scale": 0.97,
     "recent_touch_window_ms": 600,
+    "take_on_enabled": true,
+    "take_on_range_m": 3.5,
+    "take_on_turn_deg": 30.0,
     "touch_frame_divisor": 24.0,
     "touch_frame_over_scale": 0.5,
     "touch_frame_pow": 0.7,
@@ -48155,7 +48170,7 @@ Spec: chapter 07 §7.13.2 (REQ-AI-071), chapter 27 §27.3.5–27.3.6; how to ref
     "career_3d": {
       "added_time_dead_scale": 6.0,
       "injury_load_exposure": 1.5,
-      "shot_error_scale": 2.5
+      "shot_error_scale": 1.7
     },
     "corner_repeat_penalty": 5,
     "referee_spread": 0.12,
