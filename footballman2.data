@@ -40183,19 +40183,19 @@ SOFTWARE.
   "ai_managers": {
     "base": 50,
     "draw": 1,
-    "form_length": 5,
+    "form_length": 10,
     "interim_coaching_cap": 100,
     "interim_reputation_base": 200,
     "interim_reputation_per_point": 5,
     "losing_run": 4,
     "losing_run_penalty": -12,
-    "loss": -12,
+    "loss": -6,
     "max": 100,
     "min": 0,
     "replacement_days": 7,
     "rivalry_days": 14,
     "rivalry_penalty": -10,
-    "win": 8
+    "win": 4
   },
   "appointments": {
     "interim_window_days": 30,
@@ -68130,6 +68130,8 @@ body.is-rail-collapsed .career-rail-short { display: block; }
 .career-segment {
   display: flex;
   align-items: center;
+  justify-content: center;
+  min-width: var(--fm-size-target);
   min-height: var(--fm-size-target);
   margin-right: var(--fm-space-2);
   padding: 0 var(--fm-space-4);
@@ -68380,6 +68382,7 @@ body.is-rail-collapsed .career-rail-short { display: block; }
   display: block;
   tab-index: auto;
   width: var(--fm-career-text-field-width);
+  min-height: var(--fm-size-target);
   box-sizing: border-box;
   padding: var(--fm-space-2) var(--fm-space-3);
   border: var(--fm-focus-width) var(--fm-border-control);
@@ -68744,6 +68747,21 @@ body.career-plain .fm-page { overflow-y: auto; }
   border-radius: var(--fm-card-radius);
 }
 .news-reader .news-body { margin: var(--fm-space-3) 0; }
+
+/* ---- The phone layout (spec 12 §12.7.8, M15 PUI, REQ-UI-124) --------------------------------------------------- */
+
+/* On a phone the rail is always the collapsed one (its short labels, no key numbers: a phone has no keyboard) and its
+   Collapse entry goes; the main column's padding narrows; a row of plain buttons (the tactics library's) wraps rather
+   than run past the page */
+@media (theme: phone) {
+  .career-rail-panel { width: var(--fm-career-rail-width-collapsed); padding: var(--fm-space-3) var(--fm-space-1); }
+  .career-rail-title, .career-rail-heading, .career-rail-label, .career-rail-key { display: none; }
+  .career-rail-short { display: block; }
+  #rail-collapse { display: none; }
+  .career-main { padding: var(--fm-space-3) var(--fm-space-5) var(--fm-space-2) var(--fm-space-5); }
+  .career-plain-buttons { flex-wrap: wrap; }
+  .career-plain-buttons .fm-button { margin-bottom: var(--fm-space-2); }
+}
 /* The components of spec 12 §12.7.7 in every state of §12.7.6 (UI-0 Stage 4). Every colour, length and type size is a
    token of tokens.rcss (var(--fm-…), generated from data/ui/tokens.json; REQ-UI-080, REQ-UI-081) and every fade a
    class of motion.rcss (.fm-motion-row on rows, .fm-motion-control on the small controls): RmlUi 6.3 starts no
@@ -69607,6 +69625,37 @@ scrollbarvertical sliderarrowdec, scrollbarvertical sliderarrowinc { height: 0; 
   color: var(--fm-jumplist-fg-current);
   border-color: var(--fm-focus-ring);
 }
+
+/* ---- The phone layout (spec 12 §12.7.8, M15 PUI, REQ-UI-124) --------------------------------------------------- */
+
+/* A phone's window lays a page out on about 1000 x 560 dp (ui::phone_dp_ratio) in the phone theme, large targets on.
+   A page title takes display.l's size; a phone has no keyboard, so the key caps go (the tab bars' Q and E, the footer
+   actions' keys) and the footer keeps its touch actions only; the tabs take display.s's size and less padding, so
+   Settings' six keep one line. A row's label and a cycle's value wrap rather than run into each other (Team select's
+   league, Settings' auto-switch). The settings columns keep the list and the card: the jump-list and the card's
+   illustration give way, and a card's text scrolls when it outgrows the page (the Mapping page's) */
+@media (theme: phone) {
+  .fm-display-xl {
+    font-size: var(--fm-type-display-l-size);
+    line-height: var(--fm-type-display-l-line);
+    letter-spacing: var(--fm-type-display-l-tracking);
+  }
+  .fm-tabbar .fm-keycap { display: none; }
+  .fm-tab {
+    padding: 0 var(--fm-space-2);
+    font-size: var(--fm-type-display-s-size);
+    line-height: var(--fm-type-display-s-line);
+  }
+  .fm-hint { display: none; }
+  .fm-hint.fm-hint-action { display: flex; min-width: var(--fm-size-target); }
+  .fm-hint-action .fm-keycap { display: none; }
+  .fm-row-label { white-space: normal; }
+  .fm-row-value { flex: 0 1 auto; min-width: 0; }
+  .fm-cycle { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: center; }
+  .fm-jumplist { display: none; }
+  .fm-settings-illustration { display: none; }
+  .fm-settings-card { overflow-y: auto; }
+}
 /* The credits page's layout (spec 12 §12.2 Credits, §12.9.7; M6 T9): one scrolling column of sections, each a header
    and its entries (title, "author · licence", note, source, a CC-BY attribution line). game::CreditsPage writes the
    sections into .credits-body and scrolls .credits-list; RmlUi's own scrollbar (components.rcss) is the thumb the
@@ -70058,6 +70107,13 @@ body.section-settings #gallery-header, body.section-settings #gallery-footer { d
 .gp-preset.is-current .fm-row-label { font-weight: var(--fm-row-weight-focus); }
 
 .gp-preset-state { color: var(--fm-fg-muted); }
+
+/* The phone layout (spec 12 §12.7.8, M15 PUI): the pitch at two thirds, 480 x 311 dp, so the list keeps its room beside
+   it; the tokens are placed by the map's size (game::GamePlanPage) */
+@media (theme: phone) {
+  .gp-map { width: 480dp; height: 311dp; }
+  .gp-map-column { margin-right: var(--fm-space-5); }
+}
 /* Generated by tools/ui-tokens from data/ui/tokens.json (spec 12 §12.7.1, REQ-UI-080). Do not edit: change
    tokens.json and run `ui-tokens --emit`; ctest ui_tokens_check fails when this file differs from a fresh run.
    Each transition token as a class with its duration written out, as RmlUi 6.3 starts no transition whose
@@ -70707,6 +70763,20 @@ body.page-match { background-color: var(--fm-bg-scrim); }
 /* PhaseMenu's career lines (M12 U8): the shoot-out's kicking order in a career match */
 .phase-career-lines { display: block; margin-bottom: var(--fm-space-3); }
 .phase-career-line { font-size: var(--fm-type-body-m-size); line-height: var(--fm-type-body-m-line); color: var(--fm-fg-muted); }
+
+/* ---- The phone layout (spec 12 §12.7.8, M15 PUI, REQ-UI-124) --------------------------------------------------- */
+
+/* The footer's panel hugs its touch actions on a phone. Team select: the tiles take the panel's width (no kit preview;
+   the Kit row names the kit), so a name and its stars keep one line. GameOver: the dialog takes the page's height and its grid the room the rest leaves, scrolled
+   by a drag, so the buttons stay on the page. Controller select: the device column narrows to its text, so the three
+   column heads (Spectator the longest) keep apart */
+@media (theme: phone) {
+  body.page-backdrop .fm-hint-footer { padding-top: var(--fm-space-1); padding-bottom: var(--fm-space-1); }
+  .cs-device { width: 400dp; }
+  .ts-preview { display: none; }
+  .go-dialog { flex: 1 1 0; }
+  .go-grid { flex: 1 1 0; }
+}
 /* Generated by tools/ui-tokens from data/ui/tokens.json (spec 12 §12.7.1, REQ-UI-080). Do not edit: change
    tokens.json and run `ui-tokens --emit`; ctest ui_tokens_check fails when this file differs from a fresh run.
    One body block (the default theme) and one @media block per theme with the tokens it changes (§12.7.8). */
@@ -71143,6 +71213,21 @@ body {
   }
 }
 
+@media (theme: phone) {
+  body {
+    --fm-career-rail-width-collapsed: 176dp;
+    --fm-career-text-field-width: 320dp;
+    --fm-row-height: 64dp;
+    --fm-scrollbar-width: 64dp;
+    --fm-settings-width-list: 640dp;
+    --fm-page-margin-left: 32dp;
+    --fm-page-margin-right: 32dp;
+    --fm-page-margin-top: 24dp;
+    --fm-size-row: 64dp;
+    --fm-size-target: 64dp;
+  }
+}
+
 @media (theme: targets-large) {
   body {
     --fm-row-height: 88dp;
@@ -71559,6 +71644,16 @@ body {
         "type": "number",
         "value": 0.75
       },
+      "phone-points-per-dp": {
+        "description": "The phone layout's least size of a dp in points (CSS px on the web; spec 12 §12.7.8, M15 PUI, REQ-UI-124): 44 / 64, so a large target (64 dp, which a phone always has) is Apple's 44-point touch minimum (HIG, WCAG 2.5.5) and body.l (26 dp) about iOS's 17-point body text; the dp ratio of a phone's window is the canvas fit's raised to it *(new)*",
+        "type": "number",
+        "value": 0.6875
+      },
+      "phone-short-side": {
+        "description": "A window whose short side is under this many points is a phone's and takes the phone layout (spec 12 §12.7.8, M15 PUI): Android's smallest-width class sw600dp, the line between phone and tablet layouts; a tablet and a desktop window keep the canvas fit *(new)*",
+        "type": "number",
+        "value": 600
+      },
       "step": {
         "description": "The UI scale's step on the settings slider (spec 12 §12.7.8) *(new)*",
         "type": "number",
@@ -71721,7 +71816,10 @@ body {
         "value": 304
       },
       "rail-width-collapsed": {
-        "description": "The collapsed career rail's width, dp: the key caps and the short labels (M12 U1, spec 26 §26.1) *(new)*",
+        "description": "The collapsed career rail's width, dp: the key caps and the short labels (M12 U1, spec 26 §26.1) *(new)*; 176 dp on a phone, where the rail is always collapsed: its entries keep 44 points beside the large targets' 64 dp scrollbar (M15 PUI)",
+        "overrides": {
+          "phone": 176
+        },
         "type": "dimension",
         "value": 128
       },
@@ -71731,7 +71829,10 @@ body {
         "value": 520
       },
       "text-field-width": {
-        "description": "The new-career form's text field width, dp (M12 U1, spec 26 §26.1) *(new)*",
+        "description": "The new-career form's text field width, dp (M12 U1, spec 26 §26.1) *(new)*; 320 dp on a phone, beside its label in the 640 dp form (M15 PUI)",
+        "overrides": {
+          "phone": 320
+        },
         "type": "dimension",
         "value": 480
       },
@@ -72812,7 +72913,10 @@ body {
           "value": 268
         },
         "list": {
-          "description": "Settings list: 6 grid columns, 6 x 122 + 5 x 24 (spec 12 §12.7.4) *(new)*",
+          "description": "Settings list: 6 grid columns, 6 x 122 + 5 x 24 (spec 12 §12.7.4) *(new)*; 640 dp on a phone, a row's label and its value side by side, the card in the rest (M15 PUI)",
+          "overrides": {
+            "phone": 640
+          },
           "type": "dimension",
           "value": 852
         }
@@ -73481,17 +73585,26 @@ body {
           "value": "{base.size.24}"
         },
         "left": {
-          "description": "Page margin, left (spec 12 §12.7.4) *(new)*",
+          "description": "Page margin, left (spec 12 §12.7.4) *(new)*; 32 dp on a phone, whose 16:9 canvas already sits inside the notch (M15 PUI)",
+          "overrides": {
+            "phone": 32
+          },
           "type": "dimension",
           "value": "{base.size.128}"
         },
         "right": {
-          "description": "Page margin, right (spec 12 §12.7.4) *(new)*",
+          "description": "Page margin, right (spec 12 §12.7.4) *(new)*; 32 dp on a phone (M15 PUI)",
+          "overrides": {
+            "phone": 32
+          },
           "type": "dimension",
           "value": "{base.size.64}"
         },
         "top": {
-          "description": "Page margin, top (spec 12 §12.7.4) *(new)*",
+          "description": "Page margin, top (spec 12 §12.7.4) *(new)*; 24 dp on a phone (M15 PUI)",
+          "overrides": {
+            "phone": 24
+          },
           "type": "dimension",
           "value": "{base.size.64}"
         }
@@ -73526,17 +73639,19 @@ body {
     },
     "size": {
       "row": {
-        "description": "List row height; 88 dp with large targets (spec 12 §12.7.4) *(new)*",
+        "description": "List row height; 88 dp with large targets (spec 12 §12.7.4) *(new)*; 64 dp on a phone, a target's height: 44 points, iOS's standard row (M15 PUI); 88 with large targets there too",
         "overrides": {
-          "targets-large": "{base.size.88}"
+          "targets-large": "{base.size.88}",
+          "phone": "{base.size.64}"
         },
         "type": "dimension",
         "value": "{base.size.72}"
       },
       "target": {
-        "description": "Least pointer target side, 64 dp with large targets (REQ-UI-090; Primer's coarse-pointer minimum, PP:src/tokens/functional/size/size-coarse.json5:3-5)",
+        "description": "Least pointer target side, 64 dp with large targets (REQ-UI-090; Primer's coarse-pointer minimum, PP:src/tokens/functional/size/size-coarse.json5:3-5); 64 dp on a phone too, 44 points at the phone layout's 0.6875 points a dp (M15 PUI)",
         "overrides": {
-          "targets-large": "{base.size.64}"
+          "targets-large": "{base.size.64}",
+          "phone": "{base.size.64}"
         },
         "type": "dimension",
         "value": "{base.size.44}"
@@ -73791,15 +73906,15 @@ body {
           },
           "line": {
             "description": "Line height, dp (spec 12 §12.7.3) *(new)*",
-            "scale": "text",
             "type": "dimension",
-            "value": 60
+            "value": 60,
+            "scale": "text"
           },
           "size": {
             "description": "Font size, dp at 1920 x 1080 (spec 12 §12.7.3, page title) *(new)*",
-            "scale": "text",
             "type": "dimension",
-            "value": 56
+            "value": 56,
+            "scale": "text"
           },
           "tracking": {
             "description": "letter-spacing, dp; provisional until the Stage 3 specimen (spec 12 §12.7.3) *(new)*",
@@ -73858,15 +73973,15 @@ body {
           },
           "line": {
             "description": "Line height, dp (spec 12 §12.7.3) *(new)*",
-            "scale": "text",
             "type": "dimension",
-            "value": 28
+            "value": 28,
+            "scale": "text"
           },
           "size": {
             "description": "Font size, dp at 1920 x 1080 (spec 12 §12.7.3, tabs) *(new)*",
-            "scale": "text",
             "type": "dimension",
-            "value": 24
+            "value": 24,
+            "scale": "text"
           },
           "tracking": {
             "description": "letter-spacing, dp; provisional until the Stage 3 specimen (spec 12 §12.7.3) *(new)*",
@@ -73931,6 +74046,10 @@ body {
       "scale": {
         "motion": 0
       }
+    },
+    "phone": {
+      "description": "The phone layout (spec 12 §12.7.8, M15 PUI, REQ-UI-124): on by the window's size, never a setting, always with targets-large; tighter page margins, and the rules under @media (theme: phone) in the pages' style sheets",
+      "kind": "targets"
     },
     "targets-large": {
       "description": "Large pointer targets: rows 88 dp, targets 64 dp (REQ-UI-090)",

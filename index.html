@@ -113,9 +113,16 @@
     // resume the ones not running, with a one-sample silent buffer (WebKit's unlock); the start button's tap makes a
     // context at the device's own rate in its handler, unlocked, and the game's first device is handed that one
     // (miniaudio's ma_device_init asks with an options object, `{}` or a sample rate; its rate probes ask with none).
+    // M15 IA (iPhone and iPad, sound only at times): WebKit puts a page with only Web Audio in the AmbientSound
+    // category, which the ringer switch or Silent Mode mutes, unless `navigator.audioSession.type` is 'playback'
+    // (Safari 16.4+), set in the start tap; and a resume() WebKit cannot grant at once (an interruption, the return
+    // from the background, a gesture that did not count) is parked, not retried, so while the page is visible a
+    // watchdog asks every context not running to resume each second, as WebKit's own end of an interruption would.
+    // ?log=1 logs every context's state change and the audio session's type and state.
     const NativeAudioContext = window.AudioContext || window.webkitAudioContext;
     const audioContexts = [];
     window.fm2AudioStates = () => audioContexts.map((c) => `${c.state}@${c.sampleRate}`); // the page's sound, for the web checks
+    const audioSessionText = () => (navigator.audioSession ? `${navigator.audioSession.type}/${navigator.audioSession.state}` : 'none');
     let unlockedContext = null;
     let TrackedAudioContext = null;
     function silentPing(context) {
@@ -128,16 +135,27 @@
         console.warn(`warning: audio: the silent unlock failed: ${err}`);
       }
     }
-    function wakeAudio() {
+    // Resumes every context not running; `gesture` (inside a gesture's handler) also plays the silent unlock and asks
+    // even when an earlier resume is still parked (the watchdog does not, so parked promises do not pile up).
+    function wakeAudio(gesture) {
       for (const context of audioContexts) {
-        if (context.state !== 'running' && context.state !== 'closed') {
-          context.resume().catch((err) => console.warn(`warning: audio: resume refused: ${err}`));
-          silentPing(context);
-        }
+        if (context.state === 'running' || context.state === 'closed' || (!gesture && context.fm2Resuming)) continue;
+        context.fm2Resuming = true;
+        context.resume().then(() => { context.fm2Resuming = false; }, (err) => {
+          context.fm2Resuming = false;
+          console.warn(`warning: audio: resume refused: ${err}`);
+        });
+        if (gesture) silentPing(context);
       }
     }
+    // The start tap: the audio session first (WebKit reads it when the context starts), then the unlocked context.
     function unlockAudio() {
       if (!TrackedAudioContext || unlockedContext) return;
+      try {
+        if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+      } catch (err) {
+        console.warn(`warning: audio: the audio session refused 'playback': ${err}`);
+      }
       try {
         unlockedContext = new TrackedAudioContext();
         silentPing(unlockedContext);
@@ -145,12 +163,21 @@
       } catch (err) {
         console.warn(`warning: audio: no AudioContext at the start: ${err}`);
       }
+      logLine('', [`audio: start tap, session ${audioSessionText()}, context ${unlockedContext ? unlockedContext.state : 'none'}`]);
     }
     if (NativeAudioContext) {
       TrackedAudioContext = class extends NativeAudioContext {
         constructor(options) {
           super(options);
           audioContexts.push(this);
+          const n = audioContexts.length;
+          this.addEventListener('statechange', () => logLine('', [`audio: context ${n} ${this.state}`]));
+        }
+        // A closed context (miniaudio's rate probe, an uninit device) is forgotten, so nothing resumes it again.
+        close() {
+          const i = audioContexts.indexOf(this);
+          if (i >= 0) audioContexts.splice(i, 1);
+          return super.close();
         }
       };
       const GameAudioContext = function (options) {
@@ -167,9 +194,16 @@
       window.AudioContext = GameAudioContext;
       if (window.webkitAudioContext) window.webkitAudioContext = GameAudioContext;
       for (const type of ['touchend', 'pointerup', 'click', 'keydown']) {
-        document.addEventListener(type, wakeAudio, true);
+        document.addEventListener(type, () => wakeAudio(true), true);
       }
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wakeAudio(); });
+      const wakeIfShown = () => { if (document.visibilityState === 'visible') wakeAudio(false); };
+      document.addEventListener('visibilitychange', wakeIfShown);
+      window.addEventListener('pageshow', wakeIfShown);
+      window.addEventListener('focus', wakeIfShown);
+      setInterval(wakeIfShown, 1000); // the watchdog: a parked or refused resume is asked again
+      if (navigator.audioSession) {
+        navigator.audioSession.addEventListener('statechange', () => logLine('', [`audio: session ${audioSessionText()}`]));
+      }
     }
 
     // ?probe=1 and ?skip=a,b (M15 RB, the iPhone's WebGPU failure; spec 16 §16.5): a developer's check on the
@@ -570,6 +604,9 @@
         // Without a mode the front end starts at its title (M6 T1, spec 12 §12.9); &page=ID starts it at a menu page
         // over its natural stack, as --page ID, and &ui_keys=LIST presses keys there (or on the gallery), as --ui-keys.
         if (query.has('page')) args.push('--page', query.get('page'));
+        // &career_stand_in=1: the career's pages on M12 U1's stand-in career, so &page=career_* opens them for a
+        // capture (M15 PUI's phone captures), as --career-stand-in.
+        if (query.get('career_stand_in') === '1') args.push('--career-stand-in');
         if (query.has('ui_keys')) args.push('--ui-keys', query.get('ui_keys'));
         if (query.get('viewer') === '1') args.push('--viewer');
         if (query.has('clip')) args.push('--clip', query.get('clip'));
@@ -656,7 +693,7 @@
               + ` | ${states[d.front_end] ?? d.front_end ?? '-'} match ${d.match ?? 0} page ${d.page ?? 0}`
               + ` | pack ${mb(d.pack_received)}/${mb(d.pack_expected)} MB (browser total ${mb(d.pack_total)})`
               + ` | fingers ${d.fingers ?? 0} touch-last ${d.touched_last ?? '-'} sticks ${d.touch_shown ?? 0}`
-              + ` | sound ${audioContexts.map((c) => c.state).join(',') || 'none'}`
+              + ` | sound ${audioContexts.map((c) => c.state).join(',') || 'none'} session ${audioSessionText()}`
               + ` | ${innerWidth}x${innerHeight} ${document.title}`;
             showLog();
           }, 500);
