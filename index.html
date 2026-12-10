@@ -587,6 +587,9 @@
         if (query.has('quit_after_ticks')) args.push('--quit-after-ticks', query.get('quit_after_ticks'));
         // &auto_switch=on|off|possession_only|nearest: the auto-switch mode of M6 T5 and M16 SW1 (spec 08 §8.8), as --auto-switch.
         if (query.has('auto_switch')) args.push('--auto-switch', query.get('auto_switch'));
+        // &voice=1: the spoken commentary on for this run, its pack fetched (M15 CM3-0, spec 11 §11.7), as --voice;
+        // since M15 CM3f the setting audio.commentary_voice is on by default, so this matters only with it saved off.
+        if (query.get('voice') === '1') args.push('--voice');
         // &penalties=1: a level match ends in a penalty shoot-out (M7 S1, spec 04 §4.9), as --penalties.
         if (query.get('penalties') === '1') args.push('--penalties');
         // &match_menus=0: no Pause, PhaseMenu or GameOver (M6 T10, spec 12 §12.9.3), as --no-match-menus: the match

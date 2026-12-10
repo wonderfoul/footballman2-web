@@ -2,6 +2,7 @@
 export default {
   'bundle_ads.pack': 18129143,
   'bundle_career.pack': 1181407,
+  'bundle_commentary.pack': 9271957,
   'bundle_crests.pack': 3209698,
   'bundle_ground_brackenmoor.pack': 4893008,
   'bundle_ground_corrandale.pack': 4692040,

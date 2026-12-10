@@ -89,6 +89,32 @@
     "title": "The menu music \"hiscore\" (AI-generated; M7 A2)"
   },
   {
+    "attribution": "The commentary voice: AI-generated clips (Chatterbox, cloned from our own Kokoro-82M bm_george reference clip; Perth's watermark always on), cut from the game's own lines, with the shipped teams' invented surnames, encoded by tools/voice-gen/commentary.py and packed into reels by tools/voice-gen/reels.py (M15 CM2, CM2b, CM3d, CM3g, see audio/commentary/license.txt)",
+    "author": "Footballman2 contributors",
+    "generator": {
+      "chain": [
+        {
+          "licence": "Apache-2.0",
+          "model": "hexgrad/Kokoro-82M",
+          "revision": "f3ff3571791e39611d31c381e3a41a3af07b4987",
+          "use_restrictions": "none in the card; makes only the two reference clips the voice is cloned from (voice bm_george reading a neutral text of ours, CM0b, an excited one, CM2b, and a more excited one, M15 emo variant D, for CM3g's raised and shouted lines)"
+        },
+        {
+          "licence": "MIT",
+          "model": "ResembleAI/chatterbox",
+          "revision": "5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",
+          "use_restrictions": "the card's only term, 'Don't use this model to do bad things'; every output carries Perth's always-on watermark (resemble-perth 1.0.1, MIT), one AI-generated bit"
+        }
+      ],
+      "record": "audio/commentary/voice_records.json"
+    },
+    "license": "MIT",
+    "license_file": "audio/commentary/license.txt",
+    "path": "audio/commentary/",
+    "source": "https://github.com/wonderfoul/Footballman2 (tools/voice-gen/regen.py, tools/voice-gen/gate.py, tools/voice-gen/reels.py; the lines in data/ui/strings/en.json, the records in voice_records.json)",
+    "title": "The commentary voice's clips (AI-generated; spec 11 §11.7, REQ-AUD-045, REQ-AUD-056; M15 CM2, CM3e-2, CM3g)"
+  },
+  {
     "attribution": "Footballman2 contributors",
     "author": "Footballman2 contributors",
     "license": "MIT",
@@ -39200,11 +39226,34 @@ SOFTWARE.
 }
 {
   "buses": {
+    "commentary": 1.0,
     "crowd": 1.0,
     "master": 0.5,
     "music": 1.0,
     "sfx": 1.0,
     "ui": 1.0
+  },
+  "commentary": {
+    "call_late_ms": 500,
+    "cut_fade_ms": 60,
+    "cut_open_play": true,
+    "duck_crowd_db": -6.0,
+    "duck_ms": 200,
+    "join_call_ms": 400,
+    "join_sentence_ms": 300,
+    "min_gap_ms": 400,
+    "stale_ms": 3000,
+    "stale_stoppage_ms": 6000,
+    "tier_gain_db": [
+      0.0,
+      1.5,
+      3.0
+    ],
+    "tier_rate": [
+      1.0,
+      1.04,
+      1.08
+    ]
   },
   "crowd": {
     "ambient_gain": 0.5,
@@ -39596,21 +39645,51 @@ SOFTWARE.
 }
 {
   "block_ms": 500,
-  "chatter_gap_ms": 8000,
-  "colour_minutes": [
-    25,
-    46,
-    76
-  ],
+  "busy_third": 0.01,
+  "call_estimate_ms": 530,
+  "chain_gap_ms": 3000,
+  "chatter_gap_ms": 6000,
   "counter_ms": 6000,
   "dominance": 0.6,
   "final_third": 0.333,
+  "goal_hold_ms": 9000,
   "long_ball_m": 35.0,
+  "long_throw_m": 25.0,
+  "minute_cap": 130,
+  "ms_per_word": 323,
   "possession_won_ms": 1500,
-  "quiet_ms": 12000,
+  "quiet_ms": 27000,
+  "rebound_ms": 1000,
+  "recap_hold_ms": 8000,
+  "reset_minutes": 10,
+  "restart_every_ms": 60000,
+  "score_cap": 6,
   "spell_ms": 20000,
+  "spoken_gap_ms": 2500,
   "switch_m": 30.0,
-  "tackle_ms": 700
+  "tackle_ms": 700,
+  "tier": {
+    "close_m": 16.5,
+    "excitement_raised": 0.5,
+    "excitement_shouted": 0.8,
+    "late_minute": 75,
+    "margin_calm": 3,
+    "raised_m": 35.0,
+    "shouted_m": 16.5
+  },
+  "time_bands": [
+    15,
+    25,
+    35,
+    45,
+    55,
+    65,
+    75,
+    85,
+    90,
+    130
+  ],
+  "time_check_minutes": 3
 }
 {
   "ik": {
@@ -59489,6 +59568,14 @@ J�P�h���bkʐ٥���u�$uH�ڠ���i�n�o����G��-��M����h�ޚ�'7+�ߞe�j����}y���jW�
         "default": true,
         "type": "boolean"
       },
+      "commentary_captions": {
+        "default": false,
+        "type": "boolean"
+      },
+      "commentary_voice": {
+        "default": true,
+        "type": "boolean"
+      },
       "crowd": {
         "default_from": "tuning/audio.json#/buses/crowd",
         "max": 1.0,
@@ -59515,6 +59602,12 @@ J�P�h���bkʐ٥���u�$uH�ڠ���i�n�o����G��-��M����h�ޚ�'7+�ߞe�j����}y���jW�
       },
       "ui": {
         "default_from": "tuning/audio.json#/buses/ui",
+        "max": 1.0,
+        "min": 0.0,
+        "type": "number"
+      },
+      "voice": {
+        "default_from": "tuning/audio.json#/buses/commentary",
         "max": 1.0,
         "min": 0.0,
         "type": "number"
@@ -63860,6 +63953,9 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
       <div class="fm-row fm-motion-row" id="set-volume-music" fm-setting="audio.music" fm-scale="100" fm-min="0" fm-max="100" fm-step="5" fm-value="100" fm-unit="%" fm-description="#settings.audio.music_desc"><div class="fm-row-label">#settings.audio.music</div><div class="fm-row-value"><div class="fm-slider"><div class="fm-slider-track"><div class="fm-slider-fill"></div></div><div class="fm-slider-thumb"></div></div><div class="fm-slider-text"></div></div></div>
       <div class="fm-section-header">#settings.audio.commentary_section</div>
       <div class="fm-row fm-motion-row is-checked" id="set-commentary" fm-setting="audio.commentary" fm-options="#settings.values.off|#settings.values.on" fm-value="1" fm-description="#settings.audio.commentary_desc"><div class="fm-row-label">#settings.audio.commentary</div><div class="fm-row-value"><div class="fm-toggle-text"></div><div class="fm-switch"><div class="fm-switch-knob"></div></div></div></div>
+      <div class="fm-row fm-motion-row" id="set-commentary-voice" fm-setting="audio.commentary_voice" fm-options="#settings.values.off|#settings.values.on" fm-value="0" fm-description="#settings.audio.commentary_voice_desc"><div class="fm-row-label">#settings.audio.commentary_voice</div><div class="fm-row-value"><div class="fm-toggle-text"></div><div class="fm-switch"><div class="fm-switch-knob"></div></div></div></div>
+      <div class="fm-row fm-motion-row" id="set-commentary-captions" fm-setting="audio.commentary_captions" fm-options="#settings.values.off|#settings.values.on" fm-value="0" fm-description="#settings.audio.commentary_captions_desc"><div class="fm-row-label">#settings.audio.commentary_captions</div><div class="fm-row-value"><div class="fm-toggle-text"></div><div class="fm-switch"><div class="fm-switch-knob"></div></div></div></div>
+      <div class="fm-row fm-motion-row" id="set-volume-voice" fm-setting="audio.voice" fm-scale="100" fm-min="0" fm-max="100" fm-step="5" fm-value="100" fm-unit="%" fm-description="#settings.audio.voice_desc"><div class="fm-row-label">#settings.audio.voice</div><div class="fm-row-value"><div class="fm-slider"><div class="fm-slider-track"><div class="fm-slider-fill"></div></div><div class="fm-slider-thumb"></div></div><div class="fm-slider-text"></div></div></div>
     </div>
     <div class="fm-settings-card" id="card-audio"><div class="fm-settings-card-heading" id="card-audio-heading">#settings.audio.master</div><div class="fm-settings-card-body" id="card-audio-body">#settings.audio.master_desc</div><div class="fm-settings-illustration"></div></div>
     <div class="fm-jumplist" id="jump-audio" fm-zone="vertical"><div class="fm-scroll-indicator"><div class="fm-scroll-segment is-current"></div><div class="fm-scroll-segment"></div></div><div class="fm-jumplist-items"><div class="fm-jumplist-item fm-motion-control is-current"><div>#settings.audio.volume</div></div><div class="fm-jumplist-item fm-motion-control"><div>#settings.audio.commentary_section</div></div></div></div>
@@ -65493,7 +65589,13 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
       "volume": "Volume",
       "commentary_section": "Commentary",
       "commentary": "Commentary",
-      "commentary_desc": "A line of text on what just happened: captions in the match, and lines under the events of the career’s text match. The lines never name a player or a club."
+      "commentary_desc": "A line on what just happened: the commentator in the match, and lines under the events of the career’s text match.",
+      "commentary_voice": "Spoken commentary",
+      "commentary_voice_desc": "A commentator’s voice in the match, loaded when you turn it on. It says the players’ names only for the built-in teams.",
+      "commentary_captions": "Captions",
+      "commentary_captions_desc": "The commentary as text in the match while the commentator speaks. With Spoken commentary off, the captions show anyway. They may show the players’ names.",
+      "voice": "Voice",
+      "voice_desc": "The commentator’s voice in the match. It is quiet in replays and with Commentary or Spoken commentary off."
     },
     "back": "Back",
     "cancel": "Cancel",
@@ -66868,487 +66970,947 @@ tools/formation-samples/reshape.json (ai-shape-by-third-fix). HELIOS's corner pa
   "commentary": {
     "kick_off": {
       "base": {
-        "1": "And we’re under way.",
-        "2": "The referee blows, and the match is up and running.",
-        "3": "Kick-off, and the ball is rolling.",
-        "4": "Here we go. The opening touch is played.",
-        "5": "Play is started, and both sides settle into their shapes."
+        "1": "And we’re off. They get it rolling.",
+        "2": "There’s the whistle, and they’re straight on the ball.",
+        "3": "Here we go, then, with them on the ball.",
+        "4": "We’re up and running, and they’ve started with the ball.",
+        "5": "Whistle’s gone. The opening possession is theirs.",
+        "6": "Kick-off taken, and they begin by keeping hold of the ball."
       }
     },
     "half_time": {
       "base": {
-        "1": "The whistle goes for half-time.",
-        "2": "That’s the end of the first half.",
-        "3": "Half-time, and a chance for both managers to have their say."
+        "1": "That’s half-time, and the players head for the dressing rooms.",
+        "2": "That’s the first half done. Time to regroup."
       },
       "goalless": {
-        "1": "Half-time, and still no goals.",
-        "2": "Goalless at the break.",
-        "3": "Neither side has found a way through so far."
+        "1": "That’s half-time. Nothing to separate them yet.",
+        "2": "No goals in the first half, and plenty for the managers to think about.",
+        "3": "Whistle for the break. The scoresheet’s still blank."
       },
       "level": {
-        "1": "All square at the interval.",
-        "2": "Level at the break, with plenty still to play for.",
-        "3": "Half-time, and there is nothing between the sides."
+        "1": "Half-time, and the sides go in level after an eventful first half.",
+        "2": "All square at the break, and both sides have found the net.",
+        "3": "They can’t be separated at half-time, and they’ll start again from level."
       },
-      "lead": {
-        "1": "Half-time, and one side goes in with the advantage.",
-        "2": "The break arrives with a lead to protect.",
-        "3": "In front at half-time, but there is a long way to go."
+      "lead_home": {
+        "1": "The home side go in ahead. They’ll be pleased with that half.",
+        "2": "That’s the break, and the home team are the ones in front.",
+        "3": "The home side lead at the interval, and the visitors have it all to do."
+      },
+      "lead_visitors": {
+        "1": "The visitors go into the break in front, and the home side have work to do.",
+        "2": "Half-time. The away side go in with the advantage.",
+        "3": "A good half for the visitors, who lead as the whistle goes."
       }
     },
     "second_half": {
       "base": {
-        "1": "The second half is under way.",
-        "2": "We’re back out for the second period.",
-        "3": "Play resumes after the interval."
+        "1": "The second half begins, with forty-five minutes still to come.",
+        "2": "We’re back out for the second half, and the teams have swapped ends.",
+        "3": "We go again. The second half is up and running."
       }
     },
     "extra_time": {
       "base": {
-        "1": "Extra time it is.",
-        "2": "Nothing to separate them, so we go to extra time.",
-        "3": "More football to come: extra time."
+        "1": "We’re going to extra time, as nothing could separate them in ninety minutes.",
+        "2": "Extra time it is. Thirty more minutes to play."
       },
       "half": {
-        "1": "Halfway through extra time.",
-        "2": "The sides change ends in extra time.",
-        "3": "A short breather in extra time, and legs are tiring."
+        "1": "Halfway through extra time, and still it goes on.",
+        "2": "The teams change ends for the second period of extra time."
       }
     },
     "full_time": {
       "base": {
-        "1": "The final whistle goes.",
-        "2": "That’s full time.",
-        "3": "It’s all over."
+        "1": "The referee blows the final whistle, and it’s all over here.",
+        "2": "That’s full time, and the match is over."
       },
       "goalless": {
-        "1": "Full time, and it finishes goalless.",
-        "2": "Full time, and neither goalkeeper was beaten.",
-        "3": "The final whistle, and the scoreboard never changed."
+        "1": "Full time, then. No goals for either side.",
+        "2": "No goals today, and both sides will feel they could have done more."
       },
       "draw": {
-        "1": "Full time, and honours even.",
-        "2": "It ends level.",
-        "3": "The final whistle goes with the sides inseparable."
+        "1": "All square at the end, and a point apiece.",
+        "2": "A draw it is, and neither side could find a winner today."
       },
-      "narrow": {
-        "1": "Full time, and a single goal was the difference.",
-        "2": "The final whistle, and the margin could not have been tighter.",
-        "3": "It’s over, and they have just about held on."
+      "narrow_home": {
+        "1": "The home side hold on to win it by a single goal.",
+        "2": "Just the one goal in it. The home side take the points."
       },
-      "win": {
-        "1": "Full time, and a deserved win.",
-        "2": "The final whistle, and a two-goal margin tells the story.",
-        "3": "That’s the game, and the winners were well worth it."
+      "narrow_visitors": {
+        "1": "The visitors hold on and take the win by the narrowest of margins.",
+        "2": "Only a goal in it, but the away side go home happy."
       },
-      "comfortable": {
-        "1": "Full time, and a thoroughly convincing win.",
-        "2": "The final whistle ends a one-sided contest.",
-        "3": "A comprehensive victory, and nobody can argue with it."
+      "win_home": {
+        "1": "A clear win for the home side, with a couple of goals to spare.",
+        "2": "Comfortable enough in the end for the home team."
+      },
+      "win_visitors": {
+        "1": "A good win for the visitors, who have done the job here.",
+        "2": "A job well done by the away side. They’ll enjoy the trip home."
+      },
+      "comfortable_home": {
+        "1": "A thumping win for the home side, and a day to remember for them.",
+        "2": "The home team have run away with it, and the crowd loved every minute."
+      },
+      "comfortable_visitors": {
+        "1": "The visitors have run up a big win away from home.",
+        "2": "A heavy defeat for the home side, and a big day for the visitors."
       },
       "shootout": {
-        "1": "And the shoot-out settles it.",
-        "2": "Decided from the spot, after all that.",
-        "3": "The penalties have done it, and the celebrations begin."
+        "1": "Settled on penalties. One end of the ground is celebrating.",
+        "2": "The shoot-out is settled, and what a way to finish a match."
       }
     },
     "goal": {
-      "base": {
-        "1": "Goal!",
-        "2": "It’s in!",
-        "3": "That’s a goal, and a well-taken one.",
-        "4": "The net bulges.",
-        "5": "In it goes.",
-        "6": "Scored, and the crowd is on its feet."
+      "raised": {
+        "1": "{{call}} Slots it home. He’ll be delighted with that one.",
+        "2": "{{call}} He’s put it away. Could be a big one, that.",
+        "3": "{{call}} Scores. A big goal for his side, too.",
+        "4": "{{call}} Picks his spot. That’s what he’s there for.",
+        "5": "{{call}} Into the net. The bench will take that, too."
       },
-      "opener": {
-        "1": "The deadlock is broken.",
-        "2": "First blood in this one.",
-        "3": "There’s the opening goal.",
-        "4": "Somebody had to break through, and now it’s happened."
+      "shouted": {
+        "1": "{{call}} Oh yes! He’ll remember that one for a long time!",
+        "2": "{{call}} What a moment for him! What a moment for all of them!",
+        "3": "{{call}} Oh, he’s buried that! What a finish!",
+        "4": "{{call}} Brilliant! What a time to produce that!",
+        "5": "{{call}} He’s scored! Nobody here will forget that one!",
+        "6": "{{call}} Oh, that’s special! The whole place is on its feet!",
+        "7": "{{call}} Delivered when it mattered! That’s the one they wanted!"
       },
-      "equaliser": {
-        "1": "Level again!",
-        "2": "They’re back on terms.",
-        "3": "The equaliser, and it’s all to play for.",
-        "4": "Parity restored."
+      "late_winner_shouted": {
+        "1": "{{call}} Surely that’s won it! And so late in the day!",
+        "2": "{{call}} With almost the last kick! He’s put them in front!",
+        "3": "{{call}} Oh, at the very end! He’s won it for them!"
       },
-      "lead": {
-        "1": "And now they’re in front!",
-        "2": "That goal puts them ahead.",
-        "3": "They’ve got their noses in front."
+      "late_equaliser_shouted": {
+        "1": "{{call}} They’ve rescued it! And so close to the end!",
+        "2": "{{call}} Just when it looked lost! He’s brought them level!",
+        "3": "{{call}} Oh, level again! With so little time left, that’s priceless!"
       },
-      "extends": {
-        "1": "Another one, and the lead grows.",
-        "2": "That gives them some breathing space.",
-        "3": "The gap widens."
+      "penalty_raised": {
+        "1": "{{call}} Stays calm from the spot. Job done.",
+        "2": "{{call}} No mistake from twelve yards. Confident, that.",
+        "3": "{{call}} Penalty scored. Made that look very simple."
       },
-      "pull_back": {
-        "1": "One back, and suddenly this is a contest again.",
-        "2": "The gap is down to one.",
-        "3": "Game on! Only a goal in it now."
+      "free_kick_shouted": {
+        "1": "{{call}} From the free kick! What a goal that is!",
+        "2": "{{call}} Oh, the set piece pays off! Exactly what they wanted!"
       },
-      "consolation": {
-        "1": "A consolation, perhaps, but a goal all the same.",
-        "2": "One back, though it may be too little.",
-        "3": "Something to show for their efforts at least."
+      "corner_raised": {
+        "1": "{{call}} Gets on the end of the corner. Made it count.",
+        "2": "{{call}} The corner comes in, and he’s there to finish it."
       },
-      "late_winner": {
-        "1": "Surely that’s the winner!",
-        "2": "A late, late goal, and it could be decisive.",
-        "3": "At the death, they’ve found it!"
-      },
-      "late_equaliser": {
-        "1": "Level at the very end!",
-        "2": "A late equaliser, and what a moment that is.",
-        "3": "They’ve rescued it late on!"
-      },
-      "brace": {
-        "1": "A second for the scorer.",
-        "2": "Two goals now from the same player.",
-        "3": "Twice on the scoresheet now."
-      },
-      "hat_trick": {
-        "1": "A hat-trick! Three goals for one player.",
-        "2": "That completes the hat-trick.",
-        "3": "Three in one match. Take a bow."
-      },
-      "penalty": {
-        "1": "Penalty converted.",
-        "2": "Calmly dispatched from the spot.",
-        "3": "No mistake from twelve yards."
-      },
-      "free_kick": {
-        "1": "The free kick pays off!",
-        "2": "A goal from the dead ball.",
-        "3": "The set-piece routine works a treat."
-      },
-      "corner": {
-        "1": "From the corner, and it’s in!",
-        "2": "The corner causes chaos, and it ends in the net.",
-        "3": "Good delivery from the flag, and the goal follows."
+      "hat_trick_shouted": {
+        "1": "{{call}} That’s three for him! A hat-trick, and what a performance!",
+        "2": "{{call}} He’s got his hat-trick! The match ball is his!"
       }
     },
     "own_goal": {
-      "base": {
-        "1": "Oh dear, that’s gone in off a defender.",
-        "2": "An own goal, and that will hurt.",
-        "3": "Into their own net. A horrible moment.",
-        "4": "Turned in by the wrong side."
+      "raised": {
+        "1": "Off a defender and in. That goes down as an own goal.",
+        "2": "Into his own net. One he’ll want to forget quickly.",
+        "3": "Cruel on the defender. He’s turned it past his own keeper.",
+        "4": "Unlucky. The touch takes it into the back of his own net."
       }
     },
     "penalty_awarded": {
-      "base": {
-        "1": "Penalty!",
-        "2": "The referee points to the spot.",
-        "3": "A spot kick is given.",
-        "4": "And it’s a penalty."
+      "raised": {
+        "1": "The referee points to the spot. Penalty.",
+        "2": "Penalty given. A huge chance for them to score.",
+        "3": "Whistle in the area, and they’ve been given a penalty.",
+        "4": "A penalty. The whole match could turn on this kick."
       }
     },
     "save": {
       "base": {
-        "1": "Saved!",
-        "2": "Good stop from the keeper.",
-        "3": "The goalkeeper gets down well to keep it out.",
-        "4": "Denied by the keeper.",
-        "5": "A fine save.",
-        "6": "Kept out, and that was a real chance."
+        "1": "{{call}} Gathers comfortably. Never in any danger there.",
+        "2": "Straight down the keeper’s throat. Simple enough.",
+        "3": "{{call}} Right behind it, and smothers it.",
+        "4": "From distance. The keeper’s never troubled by that.",
+        "5": "Nothing there to worry the goalkeeper."
+      },
+      "raised": {
+        "1": "{{call}} Good save. Had to be quick to keep that out.",
+        "2": "Pushed away by the keeper. Strong hand, that.",
+        "3": "{{call}} Firm hands. Pushes it well clear.",
+        "4": "Well kept out. That was a real chance, too.",
+        "5": "{{call}} Stands his ground and blocks it out.",
+        "6": "Read early by the keeper. Body behind it."
+      },
+      "shouted": {
+        "1": "{{call}} Oh, what a stop! Point-blank, and he’s kept it out!",
+        "2": "{{call}} Pure reflex! How has he kept that out?",
+        "3": "How has that stayed out? He’s thrown himself across!",
+        "4": "{{call}} Brilliant! Kept out from close in!",
+        "5": "Surely! No, the keeper’s got there somehow!"
       }
     },
     "post": {
-      "base": {
-        "1": "Off the woodwork!",
-        "2": "It hits the frame of the goal.",
-        "3": "Inches away, and it rattles the frame.",
-        "4": "The woodwork comes to the rescue."
+      "raised": {
+        "1": "Off the frame of the goal. Stays out, somehow.",
+        "2": "Off the frame. As close as you can come without scoring.",
+        "3": "Struck sweetly. Comes clattering straight back out.",
+        "4": "So near. The defence won’t want many more like that."
+      },
+      "shouted": {
+        "1": "Oh, that’s crashed against the frame! How has it not gone in!",
+        "2": "Keeper beaten all ends up! Back off the frame!",
+        "3": "The whole ground thought that was in! Somehow it’s stayed out!",
+        "4": "Unlucky, so unlucky! Inches from a goal he’d never forget!"
       }
     },
     "shot_off_target": {
       "base": {
-        "1": "Off target.",
-        "2": "That one never troubled the goalkeeper.",
-        "3": "Not the finish the attack deserved.",
-        "4": "It flies away from goal. A goal kick.",
-        "5": "Wasteful. The chance goes begging."
+        "1": "Off target. Never looked like troubling the keeper.",
+        "2": "No real danger there. Goal kick.",
+        "3": "Hopeful from there. Always drifting away from goal.",
+        "4": "Snatched at that one. Nowhere near.",
+        "5": "Not enough on it. The keeper just watches it go."
+      },
+      "raised": {
+        "1": "Inches away. He’ll feel he should have done better.",
+        "2": "That was close. He can hardly believe it’s missed.",
+        "3": "He should’ve scored there. Not even on target.",
+        "4": "All the time he needed, and he’s missed the target.",
+        "5": "The crowd were already up for that one.",
+        "6": "The bench were off their seats. Now it’s hands on heads."
       }
     },
     "foul": {
       "base": {
-        "1": "A foul, and the referee stops play.",
-        "2": "Free kick given.",
-        "3": "That’s a clumsy challenge.",
-        "4": "The whistle goes for a foul.",
-        "5": "Late in the tackle, and play is stopped."
+        "1": "That’s a foul. The referee was well placed to see it.",
+        "2": "The referee wasn’t happy with that. Free kick.",
+        "3": "Penalised, and the whistle goes without hesitation.",
+        "4": "The referee blows up, and it goes their way this time.",
+        "5": "Too much contact there. The referee stops play."
+      },
+      "short": {
+        "1": "~Free kick given.",
+        "2": "~Whistle for a foul."
       }
     },
     "advantage": {
       "base": {
-        "1": "The referee waves play on.",
-        "2": "Advantage played.",
-        "3": "Good refereeing, letting the game flow."
+        "1": "The referee waves play on. Advantage, for now.",
+        "2": "Good refereeing. He lets the game flow.",
+        "3": "Play on, says the referee, and they’re happy to keep going."
       }
     },
     "yellow_card": {
       "base": {
-        "1": "A yellow card.",
-        "2": "Into the book.",
-        "3": "A booking, and a warning to be careful now.",
-        "4": "The referee reaches for the yellow."
+        "1": "{{call}} Yellow card. Can have no complaints about that.",
+        "2": "{{call}} Into the book he goes. He’ll need to be careful now.",
+        "3": "{{call}} Booked. A caution he could have done without.",
+        "4": "{{call}} Out comes the yellow card. Fair enough, that."
       }
     },
     "second_yellow": {
       "base": {
-        "1": "A second yellow, and that means a red.",
-        "2": "Booked again, and off they go.",
-        "3": "Two bookings, and an early bath."
+        "1": "{{call}} Second yellow, and he’ll have to leave the field.",
+        "2": "{{call}} Another booking, so that’s red. His match is over early."
       }
     },
     "red_card": {
       "base": {
-        "1": "A red card!",
-        "2": "Sent off!",
-        "3": "The referee shows red, and that changes everything.",
-        "4": "Off! A sending-off."
+        "1": "{{call}} Straight red. His side are a man short from here.",
+        "2": "{{call}} Sent off. That changes everything in this match.",
+        "3": "{{call}} He’s off, and that’s a long and lonely walk back to the tunnel."
       }
     },
     "offside": {
       "base": {
-        "1": "The flag is up for offside.",
-        "2": "Offside.",
-        "3": "Caught offside, and the attack breaks down.",
-        "4": "Mistimed run. Offside."
+        "1": "{{call}} Flag’s up. Caught offside this time.",
+        "2": "Offside. The attack breaks down before it gets going.",
+        "3": "{{call}} Gone too early, and the linesman spots it straight away.",
+        "4": "{{call}} Caught out by the defensive line. Free kick to the defence."
       }
     },
     "corner": {
       "base": {
-        "1": "A corner.",
-        "2": "It’s turned behind for a corner.",
-        "3": "Corner kick, and bodies gather in the box."
+        "1": "Corner. A chance to get some bodies forward.",
+        "2": "Behind it goes. They’ll have a corner to take.",
+        "3": "Corner kick. Up come the big men from the back.",
+        "4": "Turned behind for a corner. Bodies forward.",
+        "5": "Corner given. Everyone’s crowding into the box."
       }
     },
     "substitution": {
       "base": {
-        "1": "A change is made.",
-        "2": "A substitution, with fresh legs coming on.",
-        "3": "The board goes up for a change."
+        "1": "There’s a change coming, and the board is going up on the touchline.",
+        "2": "A substitution coming here. Somebody’s stripped and ready.",
+        "3": "We’re about to see a change of personnel here.",
+        "4": "The manager has decided it’s time to make a change."
+      },
+      "injured": {
+        "1": "He goes off with the injury, and that’s a blow for them.",
+        "2": "The injury forces the change. He leaves the field slowly."
+      },
+      "scorer": {
+        "1": "The goalscorer makes way, having already left his mark on this match.",
+        "2": "Off goes the man who scored. His work here is done."
+      },
+      "behind": {
+        "1": "They’re behind, and the manager wants fresh legs to chase the game.",
+        "2": "A change with the scoreline in mind. They need a goal.",
+        "3": "New energy brought on to try and turn this around."
+      },
+      "ahead": {
+        "1": "A change to protect the lead, and to keep things tight at the back.",
+        "2": "They’re in front. This change is all about seeing it out.",
+        "3": "Fresh legs to help them hold on to what they have."
+      },
+      "level": {
+        "1": "It’s level. This change is meant to find a winner.",
+        "2": "A change with the match balanced, looking for something different.",
+        "3": "Something new as they go looking for the goal to settle it."
       }
     },
     "injury": {
       "base": {
-        "1": "A player is down, and the physio is called on.",
-        "2": "That looks painful. Play stops for treatment.",
-        "3": "Concern here: a player needs attention."
+        "1": "A player’s down. The physio is on to take a look.",
+        "2": "He’s hurt, and play will have to stop for a moment or two.",
+        "3": "That looks painful, and the medical staff are coming on to help."
       }
     },
     "shootout_start": {
       "base": {
-        "1": "It’s going to penalties.",
-        "2": "A penalty shoot-out will decide this.",
-        "3": "Nerves of steel needed now: penalties."
+        "1": "So it comes down to penalties. The tension here is almost unbearable.",
+        "2": "The shoot-out is about to begin, and nobody in the ground can sit still."
       }
     },
     "shootout_scored": {
       "base": {
-        "1": "Scored.",
-        "2": "Tucked away.",
-        "3": "Confidently struck, and it’s in.",
-        "4": "No trouble from the spot."
+        "1": "Scored. Made it look straightforward under all that pressure.",
+        "2": "Calmly done from the spot. No trouble at all.",
+        "3": "Keeps his nerve. Tucked away safely.",
+        "4": "Never in any doubt. Straight into the net."
       }
     },
     "shootout_saved": {
       "base": {
-        "1": "Saved! Advantage to the keeper.",
-        "2": "The goalkeeper guesses right.",
-        "3": "Kept out!"
+        "1": "Saved. The keeper has picked his moment to be the hero.",
+        "2": "Kept out by the goalkeeper. A huge moment in this shoot-out.",
+        "3": "Denied. The taker can hardly believe it.",
+        "4": "A save in the shoot-out, and that could change everything."
       }
     },
     "shootout_missed": {
       "base": {
-        "1": "Missed!",
-        "2": "It’s off target!",
-        "3": "That’s a costly miss."
+        "1": "Missed the target. That could be very costly.",
+        "2": "Off target. The keeper didn’t even need to make a save.",
+        "3": "That’s a miss. The pressure has got to him, you’d have to say."
       }
     },
     "throw_in": {
       "base": {
-        "1": "A throw-in.",
-        "2": "Out for a throw.",
-        "3": "The ball runs out of play for a throw-in.",
-        "4": "Throw-in, and a moment to regroup."
+        "1": "Throw in a good area. Something to build on.",
+        "2": "Throw-in, high up the pitch. The pressure stays on.",
+        "3": "They’ve won a throw, and now they can work it forward from here."
+      },
+      "long": {
+        "1": "{{call}} Long throw coming. The keeper must be ready for it.",
+        "2": "{{call}} Going to launch this one deep into the box."
       }
     },
     "goal_kick": {
       "base": {
-        "1": "A goal kick.",
-        "2": "That’s gone out for a goal kick.",
-        "3": "The keeper will restart with a goal kick.",
-        "4": "Goal kick, and a chance to reset."
+        "1": "Goal kick. A chance for the defence to reset.",
+        "2": "The keeper sets the ball down, and both sides take up their positions.",
+        "3": "Back to the keeper for the restart. A breather for everyone."
       }
     },
     "possession_won": {
-      "base": {
-        "1": "Possession changes hands.",
-        "2": "The ball is won back.",
-        "3": "Possession is turned over."
-      },
       "tackle": {
-        "1": "A firm tackle wins it back.",
-        "2": "Well challenged, and the ball is won.",
-        "3": "A strong challenge, cleanly done.",
-        "4": "Good tackle, and the ball is theirs now."
+        "1": "{{call}} Big tackle. Clean as you like, too.",
+        "2": "{{call}} Timed that well. The ball’s theirs again.",
+        "3": "{{call}} Gets a foot in. Attack stopped in its tracks.",
+        "4": "{{call}} Good, firm challenge. Possession changes hands.",
+        "5": "Won back, and they’re off again.",
+        "6": "{{call}} Not a foul. Just a well-judged tackle.",
+        "7": "{{call}} Stays on his feet and nicks it away.",
+        "8": "{{call}} Stuck to his task. Comes away with the ball."
+      },
+      "tackle_short": {
+        "1": "{{call}} Good tackle.",
+        "2": "{{call}} Won it back.",
+        "3": "{{call}} Strong in there."
+      },
+      "tackle_raised": {
+        "1": "{{call}} Wins it high up the pitch. Now then.",
+        "2": "{{call}} Pinches it near the box. Suddenly they’re in business.",
+        "3": "{{call}} Big challenge, and the ball breaks for them in a good area.",
+        "4": "{{call}} Robs his man close to goal. Chance here.",
+        "5": "Won back high up, and they can go straight for goal.",
+        "6": "{{call}} Hassles him off it. The defence is caught out."
       },
       "interception": {
-        "1": "Intercepted.",
-        "2": "Read well, and the pass is cut out.",
-        "3": "A sharp interception.",
-        "4": "That pass never reached its man."
+        "1": "{{call}} Saw that one coming a mile off.",
+        "2": "{{call}} Intercepted. The move breaks down right there.",
+        "3": "{{call}} Anticipates it, steps across, and takes it cleanly.",
+        "4": "A loose pass. Picked off, gratefully.",
+        "5": "{{call}} Good positioning. It comes straight to him.",
+        "6": "{{call}} Well read. Snuffed out before it starts."
+      },
+      "interception_short": {
+        "1": "{{call}} Picked off.",
+        "2": "{{call}} Cut out.",
+        "3": "{{call}} Intercepted there."
+      },
+      "interception_raised": {
+        "1": "{{call}} Picks off the pass, and he’s in a great position.",
+        "2": "{{call}} Steps in and steals it. Now there’s space to attack.",
+        "3": "Intercepted near the box. The defence is all over the place.",
+        "4": "{{call}} Reads it, cuts it out, and he’s away towards goal."
       }
     },
     "cross": {
       "base": {
-        "1": "A cross into the box.",
-        "2": "In comes the cross.",
-        "3": "Delivered from the flank.",
-        "4": "A ball whipped in from wide."
+        "1": "{{call}} Delivers from wide. Looking for a head in the middle.",
+        "2": "Out to the flank, and in it comes.",
+        "3": "{{call}} Whipped in with pace. Bodies arriving late.",
+        "4": "{{call}} Swung over, and there are men waiting in the area.",
+        "5": "{{call}} Hangs it up towards the far post.",
+        "6": "Free out wide. In comes the ball.",
+        "7": "{{call}} Early ball in. The defence isn’t set.",
+        "8": "{{call}} Puts it right into the mixer."
+      },
+      "short": {
+        "1": "{{call}} Here comes the cross.",
+        "2": "{{call}} And he crosses.",
+        "3": "{{call}} Swung into the box."
+      },
+      "raised": {
+        "1": "{{call}} Gets the cross in. Someone needs to attack it.",
+        "2": "{{call}} Swings it into the danger area.",
+        "3": "{{call}} Delivers it right on top of the defence.",
+        "4": "Good ball in from wide. Dangerous, this.",
+        "5": "{{call}} Here’s the cross, and the box is packed.",
+        "6": "{{call}} Drills it across the box. Defenders are scrambling."
+      },
+      "shouted": {
+        "1": "{{call}} Oh, whipped right across the goalmouth!",
+        "2": "{{call}} Cuts it back! Somebody’s got to score here!",
+        "3": "{{call}} Oh, into the six-yard area! Anyone there?"
       }
     },
     "long_ball": {
       "base": {
-        "1": "A long ball forward.",
-        "2": "Hit long, looking for a runner.",
-        "3": "Launched up the pitch."
+        "1": "{{call}} Long ball forward. Looking to get in behind.",
+        "2": "{{call}} Goes long. Who wins the second ball?",
+        "3": "{{call}} Launches it. Trying to catch the defence out.",
+        "4": "{{call}} Bypasses the midfield altogether. One long pass up the pitch.",
+        "5": "{{call}} Over the top. It’s a race to get there first.",
+        "6": "{{call}} Hit long and high. The defenders back off."
+      },
+      "short": {
+        "1": "~Hit long.",
+        "2": "~Goes long."
+      },
+      "raised": {
+        "1": "{{call}} Lofts it towards the box. Who’s going to attack it?",
+        "2": "{{call}} Chips it over the top. Is anyone running in behind?",
+        "3": "{{call}} Hoists it into the area. Plenty of bodies under it.",
+        "4": "Hooked forward towards the box. Defence on the turn."
       },
       "switch": {
-        "1": "A switch of play to the far side.",
-        "2": "Swept across the pitch to change the angle.",
-        "3": "The ball is moved quickly from one flank to the other."
+        "1": "{{call}} Switches it. Acres of room out there.",
+        "2": "{{call}} Big diagonal. Changes the point of attack completely.",
+        "3": "{{call}} Across the pitch it goes. They’ll go again on the far side.",
+        "4": "{{call}} Good vision. Spotted the space and swung it over.",
+        "5": "One pass, and it’s gone from flank to flank."
+      },
+      "switch_short": {
+        "1": "~Switches it.",
+        "2": "~Across the pitch."
+      },
+      "switch_raised": {
+        "1": "{{call}} Switches it across the front of the box.",
+        "2": "{{call}} Picks out the far side. Room to cross now.",
+        "3": "Quick switch near the box, and the defence is stretched."
       }
     },
     "attack": {
-      "base": {
-        "1": "Into the final third now.",
-        "2": "They’re pushing forward.",
-        "3": "Building an attack here.",
-        "4": "Pressure building in the final third."
-      },
       "box": {
-        "1": "Into the box!",
-        "2": "Danger here, the ball is in the area.",
-        "3": "They’ve worked it into the penalty area.",
-        "4": "A dangerous moment inside the box."
+        "1": "Into the box. Looking for the opening.",
+        "2": "Space opening up for them. The defence is being stretched.",
+        "3": "{{call}} Into the area he goes. Defenders rushing to close him down.",
+        "4": "They’ve got in behind. Now the defence has to deal with it.",
+        "5": "Worked into a dangerous area. Now for the finish.",
+        "6": "{{call}} Drives into the area. Still on his feet.",
+        "7": "Inside the area now, and the crowd is getting excited.",
+        "8": "It’s bobbling about in the box. Nobody can get a proper touch."
+      },
+      "box_short": {
+        "1": "{{call}} Into the box.",
+        "2": "{{call}} In the area now.",
+        "3": "{{call}} Getting in there."
+      },
+      "box_raised": {
+        "1": "{{call}} Carries it into the box. Can he find a way through?",
+        "2": "{{call}} Into the penalty area, with options either side.",
+        "3": "They’re in around the box. This is getting interesting.",
+        "4": "{{call}} Gets into the area. Defenders backing off him.",
+        "5": "Bodies everywhere in the box. Something has to give.",
+        "6": "{{call}} Turns inside the area. Looking for half a yard.",
+        "7": "Plenty of them in the box now. The defence is under real pressure."
+      },
+      "box_shouted": {
+        "1": "{{call}} Oh, he’s right in there! Can he get a shot away?",
+        "2": "In the six-yard box! Somebody put it away!",
+        "3": "{{call}} Oh, he’s through! Big chance here!",
+        "4": "Oh, it’s chaos in there! Nobody can clear it!"
       }
     },
     "counter": {
-      "base": {
-        "1": "This is a quick counter.",
-        "2": "On the break now!",
-        "3": "A fast break, and the defence is stretched.",
-        "4": "They spring forward on the counter."
+      "raised": {
+        "1": "Away they go. The defence is chasing shadows.",
+        "2": "Quick break, and suddenly they’ve got numbers going forward.",
+        "3": "{{call}} A real chance to hit them on the break here.",
+        "4": "Ball won, and they’re flying forward at real pace.",
+        "5": "The counter is on. They’ve caught them out completely.",
+        "6": "Breaking quickly now. They’ll want to make this count.",
+        "7": "Off they go, with acres of space to run into.",
+        "8": "Box to box in seconds. This is on."
+      },
+      "raised_short": {
+        "1": "{{call}} On the break.",
+        "2": "They’re away.",
+        "3": "Here they come."
       }
     },
     "blocked_shot": {
       "base": {
-        "1": "The shot is blocked.",
-        "2": "Charged down!",
-        "3": "Straight into a defender.",
-        "4": "A brave block stops that one."
+        "1": "Charged down before it gets anywhere near the goal.",
+        "2": "Straight into a defender. The danger passes, for now.",
+        "3": "Tries to find a way through. Just too many bodies.",
+        "4": "Blocked. The defence gets it away."
+      },
+      "raised": {
+        "1": "{{call}} Brave defending. Put his body right in the way.",
+        "2": "Heading for goal until a defender got in front of it.",
+        "3": "What a block. That might just have saved them a goal.",
+        "4": "{{call}} Throws himself at it, and the shot cannons off him."
       }
     },
     "spell": {
       "base": {
-        "1": "A long spell of possession now.",
-        "2": "Keeping the ball well, patient stuff.",
-        "3": "Plenty of passes, and the other side can’t get near it.",
-        "4": "They’re happy to hold on to it and wait for an opening."
+        "1": "~Keeping it.",
+        "2": "~Patient passing.",
+        "3": "~Passing it around.",
+        "4": "~In no hurry."
       }
     },
     "colour": {
-      "base": {
-        "1": "Plenty of football still to be played.",
-        "2": "Both sides looking for an opening.",
-        "3": "The match settles into a rhythm."
-      },
-      "goalless_early": {
-        "1": "No goals yet, and it’s early days.",
-        "2": "Still goalless in the opening stages.",
-        "3": "Feeling each other out in the opening exchanges."
-      },
-      "goalless_first_half": {
-        "1": "Still goalless as the first half wears on.",
-        "2": "No breakthrough yet in this first half.",
-        "3": "No way through yet as the break approaches."
-      },
-      "goalless_second_half": {
-        "1": "Still goalless in the second half.",
-        "2": "Neither side has found the net yet, and time is moving on.",
-        "3": "The second half goes on, and still no goals."
-      },
-      "goalless_closing": {
-        "1": "Still goalless, and the clock is running down.",
-        "2": "Time is running out for either side to find a winner.",
-        "3": "The final minutes approach, and still no goal."
-      },
-      "level_early": {
-        "1": "Level in the early stages.",
-        "2": "A lively start, and it’s level.",
-        "3": "Level for now, and the match is young."
-      },
-      "level_first_half": {
-        "1": "Still level as the first half goes on.",
-        "2": "Level, and the break is drawing closer.",
-        "3": "Evenly poised in this first half."
-      },
-      "level_second_half": {
-        "1": "Still level in the second half.",
-        "2": "Level, and the second half is wide open.",
-        "3": "Level, and both sides want the next goal."
-      },
-      "level_closing": {
-        "1": "Level, and the clock is ticking down.",
-        "2": "Level going into the closing stages.",
-        "3": "Still level, and one goal could decide it."
-      },
-      "lead_early": {
-        "1": "An early lead, but plenty of time left.",
-        "2": "In front early on, with most of the match still to come.",
-        "3": "A lead already, and the match has barely settled."
-      },
-      "lead_first_half": {
-        "1": "One side in front as the first half goes on.",
-        "2": "Holding a lead with the break in sight.",
-        "3": "Ahead for now, but the other side is still in it."
-      },
-      "lead_second_half": {
-        "1": "Still a lead to protect in the second half.",
-        "2": "Ahead in the second half, and the chasing side needs a goal.",
-        "3": "The lead holds as the second half wears on."
-      },
-      "lead_closing": {
-        "1": "Into the closing stages, and the lead still holds.",
-        "2": "The side behind needs something soon.",
-        "3": "Just a few minutes left to protect the lead."
-      },
       "possession_home": {
-        "1": "The home side are seeing plenty of the ball.",
-        "2": "Most of the possession is with the home side just now.",
-        "3": "The home side have had the ball for a good while."
+        "1": "The home side are seeing plenty of the ball in this spell.",
+        "2": "It’s been mostly the home team in possession for a while now.",
+        "3": "The visitors can’t get near it. The home team keep it well.",
+        "4": "Patient stuff from the home side. Happy to keep the ball."
       },
       "possession_visitors": {
-        "1": "The visitors are seeing plenty of the ball.",
-        "2": "Most of the possession is with the visitors just now.",
-        "3": "The visitors have had the ball for a good while."
+        "1": "Most of the ball for the visitors in this spell.",
+        "2": "It’s the away side dictating things, keeping the ball for long spells.",
+        "3": "The home side are doing a lot of chasing at the moment.",
+        "4": "The visitors are passing it around with real confidence now."
       },
       "territory_home": {
-        "1": "The home side are pressing the visitors back.",
-        "2": "Play is mostly in the visitors’ half at the moment.",
-        "3": "The home side are camped in the opposition half."
+        "1": "The home side have camped in their opponents’ half for a while now.",
+        "2": "Most of this has been played down at the visitors’ end of the pitch.",
+        "3": "The home team are pinning them back and asking all the questions.",
+        "4": "The visitors can’t get out of their own half at the moment."
       },
       "territory_visitors": {
-        "1": "The visitors are pressing the home side back.",
-        "2": "Play is mostly in the home half at the moment.",
-        "3": "The visitors are camped in the opposition half."
+        "1": "The visitors are pressing high. The home side are penned in.",
+        "2": "Most of the play is happening down at the home side’s end.",
+        "3": "The home side can’t get out. The visitors have them pinned back.",
+        "4": "The away side are on top in this spell, pushing forward all the time."
       }
+    },
+    "shot": {
+      "short": {
+        "1": "{{call}} Tries his luck…",
+        "2": "{{call}} He goes for goal…",
+        "3": "{{call}} Has a go from there…",
+        "4": "{{call}} Lines one up…",
+        "5": "{{call}} Lets fly…"
+      },
+      "raised_short": {
+        "1": "{{call}} Here’s the shot…",
+        "2": "{{call}} And he shoots…",
+        "3": "{{call}} Now, can he score…",
+        "4": "{{call}} Room to shoot…",
+        "5": "{{call}} Goes for the target…"
+      }
+    },
+    "taker": {
+      "corner": {
+        "1": "{{call}} Jogs over to take it. Into the box it goes.",
+        "2": "{{call}} Swings it in towards the waiting players.",
+        "3": "{{call}} Delivers it. Bodies jostling for position."
+      },
+      "free_kick": {
+        "1": "{{call}} Stands over it. Here it comes.",
+        "2": "{{call}} Runs up, and away goes the free kick.",
+        "3": "{{call}} All set. Plays the free kick."
+      }
+    },
+    "goal_follow": {
+      "equaliser": {
+        "1": "They’d fallen behind, but now they’re right back in it.",
+        "2": "That’s the response they needed. Wide open again.",
+        "3": "Whatever happens now, they’ve hauled themselves back to level terms."
+      },
+      "equaliser_raised": {
+        "1": "They didn’t let their heads drop, and it’s paid off.",
+        "2": "Level again. What a lift that gives them."
+      },
+      "hat_trick_raised": {
+        "1": "Three goals in one match. This is his day.",
+        "2": "A hat-trick. They’ll be singing his name all the way home.",
+        "3": "He’s made this game his own. The ground is still buzzing."
+      },
+      "brace": {
+        "1": "That’s his second of the match, and he’s clearly in the mood today.",
+        "2": "Two for him now. The defence can’t handle him at all.",
+        "3": "He’s found the net again, and he’ll fancy a third now."
+      },
+      "opener": {
+        "1": "That’s the first goal, and now the other side have to come out and play.",
+        "2": "The breakthrough. The whole match changes with it.",
+        "3": "Somebody had to break through, and they’re the ones who’ve done it."
+      },
+      "lead": {
+        "1": "They’re in front now, and they’ll want to make that advantage count.",
+        "2": "That’s put them ahead. Now the other side have to respond.",
+        "3": "From level to in front, and the momentum is very much with them now."
+      },
+      "extends": {
+        "1": "That gives them some breathing space, and it’ll be hard to come back from here.",
+        "2": "Another goal. The gap is starting to grow.",
+        "3": "That should settle a few nerves, and it makes the job much harder for the other side."
+      },
+      "pull_back_raised": {
+        "1": "That’s one back. Suddenly there’s a real match on.",
+        "2": "They’ve given themselves a chance. The crowd can sense it.",
+        "3": "The gap is smaller now, and the side in front will feel it."
+      },
+      "consolation": {
+        "1": "It’s only a consolation, but at least they have something to show for it.",
+        "2": "Too little and too late, most likely, but they’ve got on the scoresheet.",
+        "3": "A goal for their efforts, though it probably won’t change the result."
+      }
+    },
+    "reset": {
+      "early": {
+        "1": "We’re still in the opening stages of this one.",
+        "2": "Still very early. A long way to go yet.",
+        "3": "Barely a quarter of an hour gone, if that."
+      },
+      "half_hour": {
+        "1": "Coming up to the half-hour now.",
+        "2": "Around half an hour played, and here’s how it stands.",
+        "3": "Plenty of this first half played now."
+      },
+      "closing": {
+        "1": "Not long left now. Every touch matters from here.",
+        "2": "We’re into the closing minutes now.",
+        "3": "The final whistle isn’t far away."
+      },
+      "quarter": {
+        "1": "About twenty minutes played. This one’s starting to take shape.",
+        "2": "Past the quarter-hour mark now, with the match beginning to settle down.",
+        "3": "We’re settling into the first half now, with plenty still to come."
+      },
+      "before_half": {
+        "1": "The interval is coming up, with only a few minutes of this half left.",
+        "2": "Not long now until the break. Here’s the picture.",
+        "3": "We’re nearing the interval in this match."
+      },
+      "after_break": {
+        "1": "Early in the second half. The teams are finding their rhythm.",
+        "2": "We’re a few minutes into the second period now.",
+        "3": "The second half is still young, and both sides are pressing on."
+      },
+      "hour": {
+        "1": "About the hour mark. Here’s how things stand.",
+        "2": "Around an hour played now, and the benches will be thinking about changes.",
+        "3": "Roughly half an hour left to play, and plenty can still happen."
+      },
+      "past_hour": {
+        "1": "Past the hour now. The match is moving into its later stages.",
+        "2": "Twenty minutes or so left to play in this one.",
+        "3": "We’re well past the hour, and the clock keeps moving on."
+      },
+      "last_quarter": {
+        "1": "Into the last quarter of an hour. Time is getting short.",
+        "2": "The last part of the match now, and the clock is running down.",
+        "3": "We’re into the final stretch of this one."
+      },
+      "extra_time": {
+        "1": "We’re into extra time. Legs are getting heavy out there.",
+        "2": "Extra time continues, and every chance feels that much bigger now.",
+        "3": "Deep into this match now, with extra time being played."
+      }
+    },
+    "time_check": {
+      "half": {
+        "1": "Only {{minute}} minutes left of the first half now.",
+        "2": "{{minute}} minutes to go before half-time.",
+        "3": "Just {{minute}} minutes remaining until the interval."
+      },
+      "full": {
+        "1": "Only {{minute}} minutes left of normal time in this one.",
+        "2": "{{minute}} minutes to go. Time is running out.",
+        "3": "Just {{minute}} minutes remaining, and the end is in sight."
+      },
+      "added": {
+        "1": "We’re into added time now, and the board has gone up.",
+        "2": "The added minutes are being played, and the clock is ticking.",
+        "3": "Into stoppage time, and the end of the half is close."
+      }
+    },
+    "welcome": {
+      "ground_classic_afternoon": {
+        "1": "Good afternoon, and welcome to the Classic Ground."
+      },
+      "ground_classic_evening": {
+        "1": "Good evening, and welcome to the Classic Ground."
+      },
+      "ground_brackenmoor_afternoon": {
+        "1": "Good afternoon, and welcome to Brackenmoor Park."
+      },
+      "ground_brackenmoor_evening": {
+        "1": "Good evening, and welcome to Brackenmoor Park."
+      },
+      "ground_corrandale_afternoon": {
+        "1": "Good afternoon, and welcome to Corrandale Arena."
+      },
+      "ground_corrandale_evening": {
+        "1": "Good evening, and welcome to Corrandale Arena."
+      },
+      "ground_fallowmere_afternoon": {
+        "1": "Good afternoon, and welcome to Fallowmere Road."
+      },
+      "ground_fallowmere_evening": {
+        "1": "Good evening, and welcome to Fallowmere Road."
+      },
+      "ground_ironvale_afternoon": {
+        "1": "Good afternoon, and welcome to Ironvale Stadium."
+      },
+      "ground_ironvale_evening": {
+        "1": "Good evening, and welcome to Ironvale Stadium."
+      },
+      "ground_kestrelford_afternoon": {
+        "1": "Good afternoon, and welcome to Kestrelford Park."
+      },
+      "ground_kestrelford_evening": {
+        "1": "Good evening, and welcome to Kestrelford Park."
+      },
+      "ground_nettlebrook_afternoon": {
+        "1": "Good afternoon, and welcome to Nettlebrook Lane."
+      },
+      "ground_nettlebrook_evening": {
+        "1": "Good evening, and welcome to Nettlebrook Lane."
+      },
+      "ground_saltings_afternoon": {
+        "1": "Good afternoon, and welcome to Saltings Road."
+      },
+      "ground_saltings_evening": {
+        "1": "Good evening, and welcome to Saltings Road."
+      },
+      "pair_amberfell_athletic__coldspire_athletic": {
+        "1": "Amberfell Athletic entertain Coldspire Athletic."
+      },
+      "pair_amberfell_athletic__elkharrow_fc": {
+        "1": "It’s Amberfell Athletic against Elkharrow FC."
+      },
+      "pair_amberfell_athletic__gullsreach_fc": {
+        "1": "Amberfell Athletic play host to Gullsreach FC."
+      },
+      "pair_amberfell_athletic__ospreyford_sporting": {
+        "1": "Amberfell Athletic take on Ospreyford Sporting."
+      },
+      "pair_amberfell_athletic__sealwold_athletic": {
+        "1": "Amberfell Athletic entertain Sealwold Athletic."
+      },
+      "pair_amberfell_athletic__skerrymouth_athletic": {
+        "1": "It’s Amberfell Athletic against Skerrymouth Athletic."
+      },
+      "pair_amberfell_athletic__stonelantern_rangers": {
+        "1": "Amberfell Athletic play host to Stonelantern Rangers."
+      },
+      "pair_coldspire_athletic__amberfell_athletic": {
+        "1": "Coldspire Athletic entertain Amberfell Athletic."
+      },
+      "pair_coldspire_athletic__elkharrow_fc": {
+        "1": "Coldspire Athletic play host to Elkharrow FC."
+      },
+      "pair_coldspire_athletic__gullsreach_fc": {
+        "1": "Coldspire Athletic take on Gullsreach FC."
+      },
+      "pair_coldspire_athletic__ospreyford_sporting": {
+        "1": "Coldspire Athletic entertain Ospreyford Sporting."
+      },
+      "pair_coldspire_athletic__sealwold_athletic": {
+        "1": "It’s Coldspire Athletic against Sealwold Athletic."
+      },
+      "pair_coldspire_athletic__skerrymouth_athletic": {
+        "1": "Coldspire Athletic play host to Skerrymouth Athletic."
+      },
+      "pair_coldspire_athletic__stonelantern_rangers": {
+        "1": "Coldspire Athletic take on Stonelantern Rangers."
+      },
+      "pair_elkharrow_fc__amberfell_athletic": {
+        "1": "It’s Elkharrow FC against Amberfell Athletic."
+      },
+      "pair_elkharrow_fc__coldspire_athletic": {
+        "1": "Elkharrow FC play host to Coldspire Athletic."
+      },
+      "pair_elkharrow_fc__gullsreach_fc": {
+        "1": "Elkharrow FC entertain Gullsreach FC."
+      },
+      "pair_elkharrow_fc__ospreyford_sporting": {
+        "1": "It’s Elkharrow FC against Ospreyford Sporting."
+      },
+      "pair_elkharrow_fc__sealwold_athletic": {
+        "1": "Elkharrow FC play host to Sealwold Athletic."
+      },
+      "pair_elkharrow_fc__skerrymouth_athletic": {
+        "1": "Elkharrow FC take on Skerrymouth Athletic."
+      },
+      "pair_elkharrow_fc__stonelantern_rangers": {
+        "1": "Elkharrow FC entertain Stonelantern Rangers."
+      },
+      "pair_gullsreach_fc__amberfell_athletic": {
+        "1": "Gullsreach FC play host to Amberfell Athletic."
+      },
+      "pair_gullsreach_fc__coldspire_athletic": {
+        "1": "Gullsreach FC take on Coldspire Athletic."
+      },
+      "pair_gullsreach_fc__elkharrow_fc": {
+        "1": "Gullsreach FC entertain Elkharrow FC."
+      },
+      "pair_gullsreach_fc__ospreyford_sporting": {
+        "1": "Gullsreach FC play host to Ospreyford Sporting."
+      },
+      "pair_gullsreach_fc__sealwold_athletic": {
+        "1": "Gullsreach FC take on Sealwold Athletic."
+      },
+      "pair_gullsreach_fc__skerrymouth_athletic": {
+        "1": "Gullsreach FC entertain Skerrymouth Athletic."
+      },
+      "pair_gullsreach_fc__stonelantern_rangers": {
+        "1": "It’s Gullsreach FC against Stonelantern Rangers."
+      },
+      "pair_ospreyford_sporting__amberfell_athletic": {
+        "1": "Ospreyford Sporting take on Amberfell Athletic."
+      },
+      "pair_ospreyford_sporting__coldspire_athletic": {
+        "1": "Ospreyford Sporting entertain Coldspire Athletic."
+      },
+      "pair_ospreyford_sporting__elkharrow_fc": {
+        "1": "It’s Ospreyford Sporting against Elkharrow FC."
+      },
+      "pair_ospreyford_sporting__gullsreach_fc": {
+        "1": "Ospreyford Sporting play host to Gullsreach FC."
+      },
+      "pair_ospreyford_sporting__sealwold_athletic": {
+        "1": "Ospreyford Sporting entertain Sealwold Athletic."
+      },
+      "pair_ospreyford_sporting__skerrymouth_athletic": {
+        "1": "It’s Ospreyford Sporting against Skerrymouth Athletic."
+      },
+      "pair_ospreyford_sporting__stonelantern_rangers": {
+        "1": "Ospreyford Sporting play host to Stonelantern Rangers."
+      },
+      "pair_sealwold_athletic__amberfell_athletic": {
+        "1": "Sealwold Athletic entertain Amberfell Athletic."
+      },
+      "pair_sealwold_athletic__coldspire_athletic": {
+        "1": "It’s Sealwold Athletic against Coldspire Athletic."
+      },
+      "pair_sealwold_athletic__elkharrow_fc": {
+        "1": "Sealwold Athletic play host to Elkharrow FC."
+      },
+      "pair_sealwold_athletic__gullsreach_fc": {
+        "1": "Sealwold Athletic take on Gullsreach FC."
+      },
+      "pair_sealwold_athletic__ospreyford_sporting": {
+        "1": "Sealwold Athletic entertain Ospreyford Sporting."
+      },
+      "pair_sealwold_athletic__skerrymouth_athletic": {
+        "1": "Sealwold Athletic play host to Skerrymouth Athletic."
+      },
+      "pair_sealwold_athletic__stonelantern_rangers": {
+        "1": "Sealwold Athletic take on Stonelantern Rangers."
+      },
+      "pair_skerrymouth_athletic__amberfell_athletic": {
+        "1": "It’s Skerrymouth Athletic against Amberfell Athletic."
+      },
+      "pair_skerrymouth_athletic__coldspire_athletic": {
+        "1": "Skerrymouth Athletic play host to Coldspire Athletic."
+      },
+      "pair_skerrymouth_athletic__elkharrow_fc": {
+        "1": "Skerrymouth Athletic take on Elkharrow FC."
+      },
+      "pair_skerrymouth_athletic__gullsreach_fc": {
+        "1": "Skerrymouth Athletic entertain Gullsreach FC."
+      },
+      "pair_skerrymouth_athletic__ospreyford_sporting": {
+        "1": "It’s Skerrymouth Athletic against Ospreyford Sporting."
+      },
+      "pair_skerrymouth_athletic__sealwold_athletic": {
+        "1": "Skerrymouth Athletic play host to Sealwold Athletic."
+      },
+      "pair_skerrymouth_athletic__stonelantern_rangers": {
+        "1": "Skerrymouth Athletic entertain Stonelantern Rangers."
+      },
+      "pair_stonelantern_rangers__amberfell_athletic": {
+        "1": "Stonelantern Rangers play host to Amberfell Athletic."
+      },
+      "pair_stonelantern_rangers__coldspire_athletic": {
+        "1": "Stonelantern Rangers take on Coldspire Athletic."
+      },
+      "pair_stonelantern_rangers__elkharrow_fc": {
+        "1": "Stonelantern Rangers entertain Elkharrow FC."
+      },
+      "pair_stonelantern_rangers__gullsreach_fc": {
+        "1": "It’s Stonelantern Rangers against Gullsreach FC."
+      },
+      "pair_stonelantern_rangers__ospreyford_sporting": {
+        "1": "Stonelantern Rangers play host to Ospreyford Sporting."
+      },
+      "pair_stonelantern_rangers__sealwold_athletic": {
+        "1": "Stonelantern Rangers take on Sealwold Athletic."
+      },
+      "pair_stonelantern_rangers__skerrymouth_athletic": {
+        "1": "Stonelantern Rangers entertain Skerrymouth Athletic."
+      },
+      "generic_afternoon": {
+        "1": "Good afternoon, and welcome to today’s match.",
+        "2": "Good afternoon, everyone, and welcome along to the game."
+      },
+      "generic_evening": {
+        "1": "Good evening, and welcome to tonight’s match.",
+        "2": "Good evening, everyone, and welcome along to the game."
+      }
+    }
+  },
+  "commentary_slot": {
+    "position": {
+      "gk": "the keeper",
+      "cb": "the centre-half",
+      "lb": "the left-back",
+      "rb": "the right-back",
+      "dm": "the holding midfielder",
+      "cm": "the midfielder",
+      "lm": "the left winger",
+      "rm": "the right winger",
+      "am": "the playmaker",
+      "cf": "the centre-forward"
     }
   }
 }
